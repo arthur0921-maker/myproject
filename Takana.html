@@ -1,1510 +1,2984 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>高田食堂點餐系統</title>
-    <!-- 引入 Font Awesome 用於圖示 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --primary-color: #A93628; /* 日式紅 */
-            --secondary-color: #F4E9D6; /* 米色背景 */
-            --accent-color: #2C3E50;
-            --promo-color: #E67E22; /* 優惠橘 */
-            --text-color: #333;
-            --border-radius: 8px;
-            --edit-color: #3498db; /* 編輯藍 */
-            --ai-color: #6c5ce7; /* AI 紫色 */
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>高田食堂｜線上訂餐系統V3.0</title>
 
-        body {
-            font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
-            background-color: var(--secondary-color);
-            margin: 0;
-            padding: 20px;
-            color: var(--text-color);
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
-        /* Header Area */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: white;
-            padding: 15px 25px;
-            border-radius: var(--border-radius);
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
-            border-top: 5px solid var(--primary-color);
-            flex-wrap: wrap;
-            gap: 10px;
-        }
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
 
-        .header-info h1 { margin: 0; font-size: 1.8rem; color: var(--primary-color); }
-        .header-info .sub-info { font-size: 0.95rem; color: #666; margin-top: 8px; line-height: 1.6; }
-        
-        /* Store Phone Style */
-        .store-phone {
-            font-weight: bold;
-            color: var(--primary-color);
-            margin-left: 5px;
-            background: #fff5f5;
-            padding: 2px 8px;
-            border-radius: 4px;
-            border: 1px solid #ffcccc;
-        }
+  <style>
+    :root {
+      --ink: #231f1a;
+      --charcoal: #2e2824;
+      --paper: #f7f1e8;
+      --paper-deep: #eee2d2;
+      --cream: #fffaf3;
+      --crimson: #a93628;
+      --crimson-dark: #84251a;
+      --gold: #b9823d;
+      --gold-light: #e8c78d;
+      --line: #e3d5c2;
+      --green: #2f7d59;
+    }
 
-        .clock-area { text-align: right; display: flex; flex-direction: column; align-items: flex-end;}
-        .time-display { font-size: 1.5rem; font-weight: bold; font-family: monospace; color: var(--accent-color); transition: color 0.3s; }
-        .deadline-msg { font-size: 0.9rem; color: #e74c3c; font-weight: bold; transition: all 0.3s; margin-top: 5px;}
-        
-        /* Time Over Style */
-        .time-over .time-display { color: #c0392b; text-shadow: 0 0 5px rgba(192, 57, 43, 0.2); }
-        .time-over .deadline-msg { font-size: 1.3rem; color: #c0392b; animation: pulse 2s infinite; }
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
 
-        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: clip;
+      scroll-behavior: smooth;
+    }
 
-        /* Connection Status */
-        .status-indicator {
-            font-size: 0.8rem;
-            padding: 4px 8px;
-            border-radius: 12px;
-            background: #eee;
-            color: #666;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            margin-left: 10px;
-            vertical-align: middle;
-        }
-        .status-indicator.connected { background: #d4edda; color: #155724; }
-        .status-indicator.disconnected { background: #f8d7da; color: #721c24; }
+    body {
+      font-family:
+        "Noto Sans TC",
+        "Microsoft JhengHei",
+        "PingFang TC",
+        "Helvetica Neue",
+        Arial,
+        sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(169, 54, 40, .09), transparent 28rem),
+        radial-gradient(circle at left bottom, rgba(185, 130, 61, .10), transparent 24rem),
+        var(--paper);
+      color: var(--ink);
+      min-height: 100dvh;
+    }
 
-        /* Main Layout */
-        .container {
-            display: grid;
-            grid-template-columns: 1fr 1fr; /* 1:1 等寬 */
-            gap: 20px;
-            flex: 1;
-        }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
 
-        @media (max-width: 900px) {
-            .container { grid-template-columns: 1fr; }
-            header { flex-direction: column; align-items: flex-start; }
-            .clock-area { text-align: left; align-items: flex-start; margin-top: 10px; }
-        }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1e7d9;
+      border-radius: 999px;
+    }
 
-        /* Left Column */
-        .menu-section {
-            background: white;
-            padding: 20px;
-            border-radius: var(--border-radius);
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            display: flex;
-            flex-direction: column;
-        }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #c9b6a0;
+      border-radius: 999px;
+    }
 
-        .input-group {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 15px;
-            margin-bottom: 15px;
-            padding-bottom: 15px;
-            border-bottom: 2px dashed #ddd;
-        }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #a98d70;
+    }
 
-        .form-control {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            font-size: 1rem;
-            box-sizing: border-box;
-        }
+    .hide-scroll::-webkit-scrollbar {
+      display: none;
+    }
 
-        /* Categories - 2 Rows */
-        .category-tabs-row {
-            display: flex;
-            overflow-x: auto;
-            gap: 8px;
-            padding-bottom: 5px;
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .category-tabs-row::-webkit-scrollbar { display: none; }
-        
-        #categoryTabs1 { margin-bottom: 8px; }
-        #categoryTabs2 { margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+    .hide-scroll {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
 
-        .cat-btn {
-            background: #eee;
-            border: none;
-            padding: 8px 15px;
-            border-radius: 20px;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: 0.3s;
-            font-weight: bold;
-            color: #555;
-            font-size: 0.9rem;
-        }
-        .cat-btn:hover { background: #ddd; }
-        .cat-btn.active { background: var(--primary-color); color: white; transform: scale(1.05); box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    .paper-card {
+      background: rgba(255, 250, 243, .94);
+      border: 1px solid rgba(227, 213, 194, .95);
+      box-shadow:
+        0 12px 35px rgba(67, 44, 27, .08),
+        0 2px 8px rgba(67, 44, 27, .04);
+      backdrop-filter: blur(12px);
+    }
 
-        .cat-btn.promo-btn {
-            background: linear-gradient(135deg, #f1c40f, #e67e22);
-            color: white;
-            border: 1px solid #d35400;
-        }
-        .cat-btn.promo-btn.active {
-            background: linear-gradient(135deg, #e67e22, #d35400);
-            transform: scale(1.1);
-        }
+    .brand-gradient {
+      background:
+        radial-gradient(circle at 82% 12%, rgba(232, 199, 141, .20), transparent 16rem),
+        linear-gradient(135deg, #211c19 0%, #372a24 46%, #7d281d 100%);
+    }
 
-        .menu-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-            gap: 10px;
-            max-height: 400px;
-            overflow-y: auto;
-            padding: 5px;
-        }
+    .crimson-gradient {
+      background:
+        linear-gradient(135deg, #8b281c 0%, #a93628 50%, #c44937 100%);
+    }
 
-        .menu-item {
-            border: 1px solid #eee;
-            border-radius: 8px;
-            padding: 10px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            background: #fff;
-            position: relative;
-            overflow: hidden;
-        }
-        .menu-item:hover { 
-            border-color: var(--primary-color); 
-            background: #fff5f5; 
-            transform: translateY(-3px); 
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        }
-        .menu-item:active { transform: scale(0.98); }
-        
-        .item-name { font-size: 0.9rem; font-weight: bold; margin-bottom: 8px; line-height: 1.3; }
-        .item-price { color: var(--primary-color); font-weight: bold; font-size: 1rem; }
+    .gold-gradient {
+      background:
+        linear-gradient(135deg, #9c682e 0%, #c89a50 55%, #e0bd7b 100%);
+    }
 
-        .current-selection {
-            margin-top: 15px;
-            padding: 15px;
-            background: #f9f9f9;
-            border-radius: var(--border-radius);
-            border: 1px solid #eee;
-        }
-        
-        .selection-list { 
-            margin: 10px 0; 
-            max-height: 150px; 
-            overflow-y: auto;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-        
-        .selection-item { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center;
-            font-size: 0.9rem; 
-            padding: 5px 8px; 
-            background: white;
-            border: 1px solid #eee;
-            border-radius: 4px;
-        }
+    .logo-seal {
+      position: relative;
+      background:
+        radial-gradient(circle, rgba(255,255,255,.08) 1px, transparent 1px);
+      background-size: 5px 5px;
+      border: 2px solid rgba(232, 199, 141, .82);
+      box-shadow:
+        inset 0 0 0 4px rgba(169, 54, 40, .35),
+        0 8px 20px rgba(0,0,0,.22);
+    }
 
-        .btn-submit {
-            width: 100%;
-            background: var(--primary-color);
-            color: white;
-            padding: 15px;
-            border: none;
-            border-radius: 6px;
-            font-size: 1.1rem;
-            cursor: pointer;
-            transition: 0.3s;
-            margin-top: 15px;
-            font-weight: bold;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-        }
-        .btn-submit:hover { background: #8f2d20; shadow: 0 4px 10px rgba(169, 54, 40, 0.3); }
-        .btn-submit:disabled { background: #ccc; cursor: not-allowed; }
-        .btn-submit.is-editing { background: var(--edit-color); }
-        .btn-submit.is-editing:hover { background: #2980b9; }
+    .menu-card {
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform .18s ease,
+        box-shadow .18s ease,
+        border-color .18s ease;
+    }
 
-        .btn-cancel-edit {
-            width: 100%;
-            background: #95a5a6;
-            color: white;
-            padding: 10px;
-            border: none;
-            border-radius: 6px;
-            margin-top: 10px;
-            cursor: pointer;
-            display: none;
-        }
+    .menu-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: linear-gradient(180deg, var(--crimson), var(--gold));
+      opacity: .9;
+    }
 
-        /* Right Column: Order List */
-        .order-panel {
-            background: white;
-            padding: 20px;
-            border-radius: var(--border-radius);
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            display: flex;
-            flex-direction: column;
-            height: fit-content;
-            max-height: 85vh;
-            position: sticky;
-            top: 20px;
-        }
+    .menu-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(169, 54, 40, .55);
+      box-shadow:
+        0 14px 28px rgba(67, 44, 27, .12),
+        0 3px 8px rgba(67, 44, 27, .06);
+    }
 
-        .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-            border-bottom: 2px solid var(--accent-color);
-            padding-bottom: 10px;
-        }
-        .panel-header span:first-child { font-weight: bold; font-size: 1.1rem; }
+    .menu-card:active {
+      transform: scale(.98);
+    }
 
-        .order-list {
-            flex: 1;
-            overflow-y: auto;
-            margin-bottom: 15px;
-            padding-right: 5px;
-        }
+    .category-btn {
+      transition: all .18s ease;
+    }
 
-        .order-card {
-            background: #fdfdfd;
-            border: 1px solid #eee;
-            padding: 16px;
-            margin-bottom: 10px;
-            border-radius: 6px;
-            position: relative;
-            transition: 0.2s;
-        }
-        .order-card:hover { border-color: #ddd; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-        .order-card.editing { border: 2px solid var(--edit-color); background: #ebf5fb; }
-        
-        .order-header { 
-            font-weight: bold; 
-            color: var(--accent-color); 
-            display: flex; 
-            justify-content: space-between; 
-            margin-bottom: 8px; 
-            font-size: 1.1rem; 
-        }
-        .order-items { 
-            font-size: 1.05rem; 
-            color: #444; 
-            margin-top: 5px; 
-            line-height: 1.6; 
-            white-space: pre-wrap; 
-        }
-        .order-note-display {
-            font-size: 0.95rem;
-            color: #d35400;
-            background: #fff5e6;
-            padding: 4px 8px;
-            border-radius: 4px;
-            margin-top: 8px;
-            display: inline-block;
-        }
-        .order-total { 
-            text-align: right; 
-            font-weight: bold; 
-            color: var(--primary-color); 
-            font-size: 1.1rem; 
-            margin-top: 8px; 
-            border-top: 1px dashed #eee; 
-            padding-top: 5px; 
-        }
-        
-        .card-actions {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            display: flex;
-            gap: 5px;
-        }
+    .category-btn.active {
+      color: white;
+      background: linear-gradient(135deg, #8b281c, #a93628);
+      border-color: #8b281c;
+      box-shadow: 0 6px 14px rgba(169, 54, 40, .24);
+    }
 
-        .btn-icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            border: 1px solid #ddd;
-            background: white;
-            font-size: 16px;
-            transition: all 0.2s;
-        }
-        .btn-delete-single { color: #999; }
-        .btn-delete-single:hover { color: white; background: #e74c3c; border-color: #e74c3c; }
-        .btn-edit-single { color: var(--edit-color); }
-        .btn-edit-single:hover { color: white; background: var(--edit-color); border-color: var(--edit-color); }
+    .category-btn.promo-cat:not(.active) {
+      border-color: #e6b87a;
+      background: #fff6e8;
+      color: #a15c15;
+    }
 
-        .action-area { display: flex; flex-direction: column; gap: 10px; }
+    .radio-option,
+    .check-option {
+      transition: all .16s ease;
+    }
 
-        .btn-clear {
-            background: white; color: #e74c3c; padding: 10px; border: 1px solid #e74c3c; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold;
-            transition: 0.2s;
-        }
-        .btn-clear:hover { background: #ffeaea; }
+    .radio-option:hover,
+    .check-option:hover {
+      border-color: rgba(169, 54, 40, .55);
+      background: #fff7f3;
+    }
 
-        .btn-copy {
-            background: #27ae60; color: white; padding: 12px; border: none; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold;
-            display: flex; justify-content: center; align-items: center; gap: 5px;
-        }
-        .btn-copy:hover { background: #219150; }
+    .radio-option.selected,
+    .check-option.selected {
+      border-color: var(--crimson);
+      background: #fff0ec;
+      box-shadow: 0 0 0 3px rgba(169, 54, 40, .09);
+    }
 
-        /* Footer */
-        footer {
-            text-align: center;
-            margin-top: 20px;
-            color: #888;
-            font-weight: bold;
-            font-size: 0.9rem;
-            padding: 15px;
-            background: rgba(255,255,255,0.5);
-            border-radius: var(--border-radius);
-        }
+    .modal-overlay {
+      animation: fadeIn .18s ease-out forwards;
+    }
 
-        /* Toast Notification */
-        #toast {
-            visibility: hidden;
-            min-width: 250px;
-            background-color: #333;
-            color: #fff;
-            text-align: center;
-            border-radius: 50px;
-            padding: 16px;
-            position: fixed;
-            z-index: 1000;
-            left: 50%;
-            bottom: 30px;
-            transform: translateX(-50%);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-            font-size: 0.95rem;
-        }
-        #toast.show { visibility: visible; -webkit-animation: fadein 0.5s, fadeout 0.5s 2.5s; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+    .modal-content {
+      animation: scaleIn .2s ease-out forwards;
+    }
 
-        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
-        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+    @media (max-width: 640px) {
+      .modal-content.bottom-sheet {
+        margin-top: auto;
+        border-radius: 1.5rem 1.5rem 0 0 !important;
+        animation: slideUp .26s ease-out forwards;
+        max-height: 90dvh;
+      }
+    }
 
-        /* --- Modal Styles (Alert & Addon) --- */
-        .modal-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.5);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 2000;
-        }
-        .modal-box {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            width: 320px;
-            text-align: center;
-            box-shadow: 0 5px 25px rgba(0,0,0,0.3);
-            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            max-height: 80vh;
-            overflow-y: auto;
-        }
-        @keyframes popIn { from {transform: scale(0.8); opacity: 0;} to {transform: scale(1); opacity: 1;} }
-        
-        .modal-msg { font-size: 1.05rem; margin-bottom: 20px; color: #333; font-weight: bold; line-height: 1.5; }
-        .modal-actions { display: flex; justify-content: center; gap: 10px; }
-        .modal-btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-            flex: 1;
-        }
-        .modal-btn-no { background: #eee; color: #555; }
-        .modal-btn-no:hover { background: #ddd; }
-        .modal-btn-yes { background: #e74c3c; color: white; }
-        .modal-btn-yes:hover { background: #c0392b; }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
 
-        /* Addon List Specifics */
-        .addon-item {
-            display: flex;
-            align-items: center;
-            padding: 8px;
-            border-bottom: 1px dashed #eee;
-            text-align: left;
-        }
-        .addon-item:last-child { border-bottom: none; }
-        .addon-item input { margin-right: 10px; transform: scale(1.2); cursor: pointer; }
-        .addon-item label { flex: 1; cursor: pointer; font-size: 0.95rem; }
-        .addon-price { color: var(--primary-color); font-weight: bold; }
+    @keyframes scaleIn {
+      from { transform: scale(.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
 
-        /* --- AI Assistant Styles --- */
-        .ai-fab {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
-            border-radius: 50%;
-            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: white;
-            font-size: 24px;
-            cursor: pointer;
-            z-index: 1500;
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            animation: float 3s ease-in-out infinite;
-        }
-        .ai-fab:hover { transform: scale(1.1); }
-        .ai-fab::after {
-            content: "AI助手";
-            position: absolute;
-            bottom: -25px;
-            font-size: 12px;
-            color: #6c5ce7;
-            font-weight: bold;
-            white-space: nowrap;
-        }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
 
-        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
 
-        .ai-chat-window {
-            position: fixed;
-            bottom: 100px;
-            right: 30px;
-            width: 350px;
-            height: 500px;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 5px 25px rgba(0,0,0,0.2);
-            z-index: 1499;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            transform-origin: bottom right;
-            transform: scale(0);
-            opacity: 0;
-            transition: all 0.3s ease;
-            pointer-events: none;
-        }
-        .ai-chat-window.open { transform: scale(1); opacity: 1; pointer-events: all; }
+    /* 防止 iOS Safari / LINE WebView 聚焦輸入框時自動放大畫面 */
+    input,
+    textarea,
+    select {
+      font: inherit;
+      font-size: 16px;
+    }
 
-        .ai-header {
-            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
-            color: white;
-            padding: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-weight: bold;
-        }
-        .ai-close { cursor: pointer; font-size: 1.2rem; }
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+    }
 
-        .ai-messages {
-            flex: 1;
-            padding: 15px;
-            overflow-y: auto;
-            background: #f8f9fa;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .message {
-            max-width: 85%;
-            padding: 10px 15px;
-            border-radius: 12px;
-            font-size: 0.95rem;
-            line-height: 1.5;
-            word-wrap: break-word;
-        }
-        .msg-ai {
-            align-self: flex-start;
-            background: white;
-            border-bottom-left-radius: 2px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            border: 1px solid #eee;
-        }
-        .msg-user {
-            align-self: flex-end;
-            background: #6c5ce7;
-            color: white;
-            border-bottom-right-radius: 2px;
-            box-shadow: 0 2px 5px rgba(108, 92, 231, 0.2);
-        }
-
-        .ai-input-area {
-            padding: 10px;
-            background: white;
-            border-top: 1px solid #eee;
-            display: flex;
-            gap: 10px;
-        }
-        .ai-input {
-            flex: 1;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 20px;
-            outline: none;
-        }
-        .ai-send {
-            background: #6c5ce7;
-            color: white;
-            border: none;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: 0.2s;
-        }
-        .ai-send:hover { background: #5649c0; }
-
-        /* Formatting for AI Response */
-        .ai-rec-item {
-            display: flex;
-            justify-content: space-between;
-            border-bottom: 1px dashed #ddd;
-            padding: 5px 0;
-            margin-bottom: 5px;
-        }
-        .ai-rec-total {
-            margin-top: 10px;
-            font-weight: bold;
-            color: #d35400;
-            text-align: right;
-        }
-        .highlight-text { color: #6c5ce7; font-weight: bold; }
-
-    </style>
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
 </head>
-<body>
 
-<header id="mainHeader">
-    <div class="header-info">
-        <h1>
-            <i class="fas fa-utensils"></i> 高田食堂 點餐系統 V2.10
-            <span id="connStatus" class="status-indicator disconnected"><i class="fas fa-circle"></i> 連線中...</span>
-        </h1>
-        <div class="sub-info">
-            日期: <span id="currentDate"></span> | 地點: 
-            <select id="locationSelect" style="border:1px solid #ddd; padding: 4px; border-radius: 4px; font-size:0.95rem; color:#444; cursor:pointer;">
-                <option value="民族店" selected>新北市蘆洲區民族路174號 (民族店)</option>
-                <option value="長安店">新北市蘆洲區長安街223號 (長安店)</option>
-            </select>
-            <span id="storePhone" class="store-phone"></span>
+<body class="pb-24 xl:pb-10">
+
+  <!-- =========================
+       Header
+  ========================== -->
+  <header class="brand-gradient sticky top-0 z-40 border-b border-black/20 shadow-xl">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div class="logo-seal w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-xl sm:text-2xl font-black text-[#f5cf91] shrink-0">
+            高
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-white font-black tracking-[.12em] text-lg sm:text-2xl leading-tight truncate">
+                高田食堂
+              </h1>
+              <span
+                id="conn-status"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-white/10 text-white/80 whitespace-nowrap"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                連線中
+              </span>
+            </div>
+            <p class="text-[#e8c78d] text-[10px] sm:text-xs tracking-[.18em] mt-0.5 truncate">
+              TAKADA JAPANESE CANTEEN
+            </p>
+          </div>
         </div>
+
+        <div
+          id="clock-container"
+          class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-black/25 border border-white/10 text-white backdrop-blur-md transition-all duration-300 shrink-0"
+        >
+          <i data-lucide="clock-3" class="w-4 h-4 text-[#e8c78d] shrink-0"></i>
+          <span id="current-time" class="font-mono tracking-wider text-xs sm:text-base">
+            --:--:--
+          </span>
+          <span
+            id="time-warning"
+            class="hidden text-[10px] bg-[#d9534f] px-2 py-0.5 rounded-full font-black animate-pulse whitespace-nowrap"
+          >
+            已截止
+          </span>
+        </div>
+
+      </div>
     </div>
-    <div class="clock-area" id="clockArea">
-        <div id="clock" class="time-display">00:00:00</div>
-        <div class="deadline-msg" id="deadlineMsg"><i class="far fa-clock"></i> 每日 10:00 截止</div>
+  </header>
+
+
+  <!-- =========================
+       Main
+  ========================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-7">
+
+    <!-- Store Information -->
+    <section class="paper-card rounded-3xl overflow-hidden mb-5 sm:mb-6">
+      <div class="grid md:grid-cols-[1.25fr_.75fr]">
+
+        <div class="p-4 sm:p-6 min-w-0">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#fff0ec] text-[#a93628] flex items-center justify-center shrink-0">
+              <i data-lucide="store" class="w-5 h-5"></i>
+            </div>
+
+            <div class="min-w-0 flex-1">
+              <p class="text-[11px] font-black tracking-[.18em] text-[#b9823d] mb-0.5">
+                ONLINE ORDER
+              </p>
+
+              <h2
+                id="today-date"
+                class="font-black text-[#2e2824] text-base sm:text-xl break-words"
+              >
+                📅 載入中...
+              </h2>
+
+              <!-- Branch Selector -->
+              <div class="mt-3">
+                <label for="location-select" class="block text-xs font-black text-[#806f5e] mb-1.5">
+                  選擇訂購分店
+                </label>
+                <select
+                  id="location-select"
+                  class="w-full max-w-full sm:max-w-md px-3.5 py-2.5 rounded-xl border border-[#dfcfbc] bg-white text-sm font-bold text-[#2e2824] focus:border-[#a93628] cursor-pointer truncate"
+                >
+                  <option value="民族店">民族店｜蘆洲區民族路174號</option>
+                  <option value="長安店">長安店｜蘆洲區長安街223號</option>
+                </select>
+              </div>
+
+              <div class="mt-3.5 grid gap-2 text-sm text-[#65584b]">
+                <a
+                  id="store-phone-link"
+                  href="tel:0282863916"
+                  class="flex items-center gap-2 hover:text-[#a93628] transition-colors min-w-0"
+                >
+                  <span class="w-8 h-8 rounded-xl bg-[#f6ece1] flex items-center justify-center shrink-0 text-[#a93628]">
+                    <i data-lucide="phone" class="w-4 h-4"></i>
+                  </span>
+                  <span id="store-phone-text" class="font-bold break-all">訂購專線：(02) 8286-3916</span>
+                </a>
+
+                <a
+                  id="store-map-link"
+                  href="https://maps.google.com/?q=新北市蘆洲區民族路174號"
+                  target="_blank"
+                  rel="noopener"
+                  class="flex items-center gap-2 hover:text-[#a93628] transition-colors min-w-0"
+                >
+                  <span class="w-8 h-8 rounded-xl bg-[#f6ece1] flex items-center justify-center shrink-0 text-[#a93628]">
+                    <i data-lucide="map-pin" class="w-4 h-4"></i>
+                  </span>
+                  <span id="store-address-text" class="break-words">新北市蘆洲區民族路174號</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#2a2420] p-4 sm:p-6 text-white flex items-center min-w-0">
+          <div class="w-full space-y-3">
+
+            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+              <span class="text-sm text-white/70 flex items-center gap-2">
+                <i data-lucide="timer" class="w-4 h-4 text-[#e8c78d]"></i>
+                訂購截止時間
+              </span>
+              <strong class="text-[#e8c78d] text-xl">10:00</strong>
+            </div>
+
+            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+              <span class="text-sm text-white/70 flex items-center gap-2">
+                <i data-lucide="bike" class="w-4 h-4 text-[#e8c78d]"></i>
+                外送門檻
+              </span>
+              <strong class="text-[#e8c78d] text-xl">滿 $500</strong>
+            </div>
+
+            <p class="text-xs text-white/55 leading-relaxed">
+              主餐可於點餐視窗加購優惠品項；生丼飯／生魚片／握壽司支援「加炙燒 +$20」。
+            </p>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- =========================
+         Desktop Two-column Layout
+    ========================== -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6">
+
+      <!-- Order Section -->
+      <section
+        id="tab-order-section"
+        class="xl:col-span-7 space-y-5 min-w-0"
+      >
+
+        <div class="paper-card rounded-3xl p-4 sm:p-6 min-w-0">
+
+          <!-- Section Title -->
+          <div class="flex items-center justify-between gap-3 border-b border-[#eadbca] pb-4 mb-5">
+            <div class="min-w-0">
+              <p class="text-[10px] tracking-[.22em] font-black text-[#b9823d]">
+                MAKE YOUR ORDER
+              </p>
+
+              <h3
+                id="form-title"
+                class="mt-1 text-xl sm:text-2xl font-black text-[#2e2824] flex items-center gap-2"
+              >
+                <span class="w-9 h-9 rounded-xl bg-[#fff0ec] text-[#a93628] flex items-center justify-center shrink-0">
+                  <i data-lucide="utensils-crossed" class="w-5 h-5"></i>
+                </span>
+                <span class="truncate">我要點餐</span>
+              </h3>
+            </div>
+
+            <div class="hidden sm:flex w-11 h-11 rounded-full bg-[#f7eee4] text-[#b9823d] items-center justify-center shrink-0">
+              <i data-lucide="chef-hat" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+
+          <!-- Name -->
+          <div class="mb-5">
+            <label for="user-name-input" class="block text-sm font-black text-[#514538] mb-2">
+              點餐者姓名
+              <span class="text-[#a93628]">*</span>
+            </label>
+
+            <input
+              id="user-name-input"
+              type="text"
+              placeholder="請輸入您的姓名..."
+              autocomplete="name"
+              class="w-full px-4 py-3 rounded-2xl border-2 border-[#e6d7c5] bg-[#fffdf9] text-[#2e2824] placeholder-[#b7a796] focus:border-[#a93628] transition-colors"
+            >
+          </div>
+
+
+          <!-- Search Bar -->
+          <div class="mb-4">
+            <label for="menu-search-input" class="block text-sm font-black text-[#514538] mb-2">
+              快速搜尋餐點
+            </label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9a8978] pointer-events-none">
+                <i data-lucide="search" class="w-4 h-4"></i>
+              </span>
+              <input
+                id="menu-search-input"
+                type="text"
+                placeholder="輸入關鍵字，例如：鮭魚、豬排、烏龍、鯖魚..."
+                class="w-full pl-10 pr-10 py-2.5 rounded-2xl border border-[#dfcfbc] bg-white text-[#2e2824] placeholder-[#b7a796] focus:border-[#a93628] transition-colors"
+              >
+              <button
+                id="clear-search-btn"
+                type="button"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full text-[#9a8978] hover:bg-[#f7eee4] hover:text-[#a93628] flex items-center justify-center"
+                title="清除搜尋"
+              >
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+
+          <!-- Categories -->
+          <div class="mb-4 min-w-0">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-black text-[#514538]">選擇分類</span>
+              <span class="text-[11px] text-[#9a8978]">左右滑動切換</span>
+            </div>
+
+            <div
+              id="category-filters"
+              class="flex gap-2 overflow-x-auto hide-scroll pb-2 max-w-full"
+            ></div>
+          </div>
+
+
+          <!-- Menu -->
+          <div class="mb-7 min-w-0">
+            <div
+              id="menu-container"
+              class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3"
+            ></div>
+          </div>
+
+
+          <!-- Cart -->
+          <div class="rounded-3xl border border-[#e3d5c2] bg-[#fdf8f1] overflow-hidden">
+
+            <div class="px-4 sm:px-5 py-3.5 border-b border-[#eadbca] flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[10px] tracking-[.18em] font-black text-[#b9823d]">
+                  MY ORDER
+                </p>
+
+                <h4 class="font-black text-[#2e2824] flex items-center gap-2 mt-0.5">
+                  <span class="w-8 h-8 rounded-xl bg-[#2e2824] text-[#e8c78d] flex items-center justify-center shrink-0">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                  </span>
+                  <span class="truncate">我的餐點清單</span>
+                </h4>
+              </div>
+
+              <span
+                id="cart-count-badge"
+                class="hidden min-w-8 h-8 px-2 rounded-full bg-[#a93628] text-white text-xs font-black flex items-center justify-center shrink-0"
+              >
+                0
+              </span>
+            </div>
+
+            <div
+              id="cart-items-container"
+              class="p-3.5 sm:p-4 space-y-3"
+            >
+              <div class="text-center py-8 text-[#aa9b8a]">
+                <i data-lucide="shopping-basket" class="w-10 h-10 mx-auto mb-3 opacity-60"></i>
+                <p class="text-sm font-bold">尚未選擇任何餐點</p>
+                <p class="text-xs mt-1">請從上方菜單開始點餐</p>
+              </div>
+            </div>
+
+            <div class="px-4 sm:px-5 py-4 bg-[#f7eee4] border-t border-[#e3d5c2]">
+              <div class="flex justify-between items-end gap-3">
+                <div class="min-w-0">
+                  <p class="text-xs text-[#806f5e] font-bold">當前小計</p>
+                  <p
+                    id="cart-delivery-status"
+                    class="mt-1 text-xs font-bold text-[#a93628] break-words"
+                  ></p>
+                </div>
+
+                <div class="text-right shrink-0">
+                  <span class="text-xs text-[#806f5e] font-bold">NT$</span>
+                  <span
+                    id="cart-total"
+                    class="text-3xl sm:text-4xl font-black text-[#a93628]"
+                  >
+                    0
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- Submit -->
+          <button
+            id="submit-order-btn"
+            type="button"
+            class="crimson-gradient w-full mt-5 text-white py-4 rounded-2xl font-black text-base sm:text-lg shadow-lg shadow-[#a93628]/20 hover:brightness-105 active:scale-[.99] transition-all flex items-center justify-center gap-2"
+          >
+            <i
+              id="submit-btn-icon"
+              data-lucide="circle-check-big"
+              class="w-5 h-5 sm:w-6 sm:h-6 shrink-0"
+            ></i>
+            <span id="submit-btn-text">確認送出訂單</span>
+          </button>
+
+          <button
+            id="cancel-edit-btn"
+            type="button"
+            class="hidden w-full mt-3 py-3 text-sm font-bold text-[#8b7763] hover:text-[#a93628] transition-colors"
+          >
+            取消修改，重新建立訂單
+          </button>
+
+        </div>
+      </section>
+
+
+      <!-- Orders Section -->
+      <section
+        id="tab-list-section"
+        class="xl:col-span-5 hidden xl:block min-w-0"
+      >
+        <div class="paper-card rounded-3xl p-4 sm:p-6 xl:sticky xl:top-24 min-w-0">
+
+          <div class="flex items-center justify-between gap-2 border-b border-[#eadbca] pb-4 mb-4">
+            <div class="min-w-0">
+              <p class="text-[10px] tracking-[.22em] font-black text-[#b9823d]">
+                LIVE ORDERS
+              </p>
+
+              <h3 class="mt-1 text-xl sm:text-2xl font-black text-[#2e2824] flex items-center gap-2">
+                <span class="w-9 h-9 rounded-xl bg-[#2e2824] text-[#e8c78d] flex items-center justify-center shrink-0">
+                  <i data-lucide="users-round" class="w-5 h-5"></i>
+                </span>
+                <span class="truncate">訂購總表</span>
+                <span
+                  id="orders-count"
+                  class="text-[#a93628] shrink-0"
+                >
+                  0
+                </span>
+              </h3>
+            </div>
+
+            <button
+              id="clear-all-btn"
+              type="button"
+              class="shrink-0 px-3 py-2 rounded-xl border border-[#e3d5c2] text-xs font-black text-[#8b7763] hover:text-[#a93628] hover:border-[#a93628] hover:bg-[#fff4f0] transition-all flex items-center gap-1.5"
+            >
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+              <span>一鍵清空</span>
+            </button>
+          </div>
+
+
+          <div
+            id="orders-container"
+            class="max-h-[540px] overflow-y-auto custom-scrollbar pr-1 space-y-3"
+          >
+            <div class="text-center py-12 text-[#aa9b8a]">
+              <i data-lucide="loader-circle" class="w-9 h-9 mx-auto mb-3 animate-spin"></i>
+              <p class="text-sm font-bold">訂單資料載入中...</p>
+            </div>
+          </div>
+
+
+          <!-- Grand Total -->
+          <div class="mt-5 pt-4 border-t-2 border-[#eadbca]">
+            <div class="flex items-end justify-between gap-3">
+              <span class="font-black text-[#65584b]">累積總金額</span>
+              <div class="text-right">
+                <span class="text-xs font-bold text-[#806f5e]">NT$</span>
+                <span
+                  id="orders-grand-total"
+                  class="text-3xl sm:text-4xl font-black text-[#a93628]"
+                >
+                  0
+                </span>
+              </div>
+            </div>
+
+            <div
+              id="global-delivery-status"
+              class="mt-3 rounded-2xl p-3 text-sm font-bold text-center bg-[#fff0ec] border border-[#f1c4bc] text-[#9b2f23]"
+            >
+              計算中...
+            </div>
+          </div>
+
+
+          <!-- Copy -->
+          <button
+            id="copy-orders-btn"
+            type="button"
+            class="w-full mt-4 py-3.5 rounded-2xl bg-[#2e2824] hover:bg-[#433933] text-white font-black transition-all active:scale-[.99] flex items-center justify-center gap-2 shadow-lg"
+          >
+            <i data-lucide="copy" class="w-5 h-5 text-[#e8c78d] shrink-0"></i>
+            <span>一鍵複製明細（LINE／電話專用）</span>
+          </button>
+
+        </div>
+      </section>
+
     </div>
-</header>
 
-<div class="container">
-    <div class="menu-section">
-        <div class="input-group">
-            <label style="font-weight: bold; margin-bottom: 5px; color: #555;">訂購人姓名 & 備註：</label>
-            <input type="text" id="userName" class="form-control" placeholder="請輸入點餐者姓名 (必填)">
-            <input type="text" id="orderNote" class="form-control" placeholder="備註 (選填，例如：不要蔥、飯少...)" style="margin-top: 8px;">
+    <footer class="mt-8 text-center text-xs text-[#9a8978] font-bold">
+      高田食堂線上訂餐系統 ｜ 製作宣告 By Arthur WU
+    </footer>
+  </main>
+
+
+  <!-- =========================
+       Mobile Bottom Navigation
+  ========================== -->
+  <nav
+    class="fixed bottom-0 inset-x-0 z-50 xl:hidden bg-[#fffaf3]/95 backdrop-blur-xl border-t border-[#e3d5c2] shadow-[0_-8px_30px_rgba(67,44,27,.08)] safe-bottom"
+  >
+    <div class="grid grid-cols-2">
+
+      <button
+        id="nav-order-btn"
+        type="button"
+        class="py-3 flex flex-col items-center justify-center gap-1 text-[#a93628] border-t-2 border-[#a93628] bg-[#fff5f2] transition-colors"
+      >
+        <i data-lucide="utensils-crossed" class="w-5 h-5"></i>
+        <span class="text-[11px] font-black">我要點餐</span>
+      </button>
+
+      <button
+        id="nav-list-btn"
+        type="button"
+        class="relative py-3 flex flex-col items-center justify-center gap-1 text-[#8b7763] border-t-2 border-transparent transition-colors"
+      >
+        <div class="relative">
+          <i data-lucide="receipt-text" class="w-5 h-5"></i>
+
+          <span
+            id="mobile-badge"
+            class="hidden absolute -top-2 -right-3 min-w-5 h-5 px-1 rounded-full bg-[#a93628] text-white text-[9px] font-black flex items-center justify-center"
+          >
+            0
+          </span>
         </div>
 
-        <div class="category-tabs-row" id="categoryTabs1"></div>
-        <div class="category-tabs-row" id="categoryTabs2"></div>
+        <span class="text-[11px] font-black">訂單總表</span>
+      </button>
 
-        <div class="menu-grid" id="menuGrid"></div>
+    </div>
+  </nav>
 
-        <div class="current-selection" id="cartPreview">
-            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #ddd; padding-bottom:5px;">
-                <strong><i class="fas fa-shopping-basket"></i> 目前選擇</strong>
-                <span style="font-size:0.9rem; color:#666;">共 <span id="cartCount">0</span> 項</span>
-            </div>
-            
-            <div class="selection-list" id="selectionList">
-                <div style="color:#999; text-align:center; padding: 20px 0; grid-column: 1 / -1;">尚未選擇餐點</div>
-            </div>
-            <div style="text-align: right; font-weight: bold; margin-top:10px; font-size: 1.1rem;">
-                小計: $<span id="cartTotal">0</span>
-            </div>
+
+  <!-- =========================
+       Alert / Confirm Modal
+  ========================== -->
+  <div
+    id="system-modal"
+    class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/55 backdrop-blur-sm p-4 modal-overlay"
+  >
+    <div
+      class="modal-content bg-[#fffaf3] rounded-3xl overflow-hidden w-full max-w-md shadow-2xl border border-white/50"
+    >
+
+      <div
+        id="system-modal-header"
+        class="p-5 text-white bg-[#2e2824] flex items-center gap-3"
+      >
+        <div class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center shrink-0">
+          <i id="system-modal-icon" data-lucide="info" class="w-5 h-5"></i>
         </div>
 
-        <button class="btn-submit" id="submitBtn" onclick="trySubmitOrder()">
-            <i class="fas fa-paper-plane"></i> 送出訂單
+        <h3 id="system-modal-title" class="font-black text-lg">
+          提示
+        </h3>
+      </div>
+
+      <div
+        id="system-modal-message"
+        class="px-6 py-6 text-[#514538] leading-relaxed font-medium break-words whitespace-pre-line"
+      >
+        訊息內容
+      </div>
+
+      <div class="p-4 bg-[#f7eee4] border-t border-[#e3d5c2] flex justify-end gap-3">
+        <button
+          id="system-modal-cancel"
+          type="button"
+          class="hidden px-5 py-2.5 rounded-xl text-[#806f5e] font-black hover:bg-white transition-colors"
+        >
+          取消
         </button>
-        <button class="btn-cancel-edit" id="cancelEditBtn" onclick="cancelEditMode()">
-            取消修改
+
+        <button
+          id="system-modal-confirm"
+          type="button"
+          class="px-6 py-2.5 rounded-xl bg-[#a93628] hover:bg-[#8b281c] text-white font-black shadow-md transition-colors"
+        >
+          確定
         </button>
-    </div>
+      </div>
 
-    <div class="order-panel">
-        <div class="panel-header">
-            <span><i class="fas fa-clipboard-list"></i> 今日訂單列表</span>
-            <span style="font-size:0.9rem; background: var(--secondary-color); padding: 5px 10px; border-radius: 12px; color: var(--primary-color); font-weight: bold;">
-                Total: $<span id="globalTotal">0</span>
-            </span>
+    </div>
+  </div>
+
+
+  <!-- =========================
+       Meal Customization Modal
+  ========================== -->
+  <div
+    id="meal-modal"
+    class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/55 backdrop-blur-sm p-0 sm:p-4 modal-overlay"
+  >
+    <div
+      class="modal-content bottom-sheet bg-[#fffaf3] rounded-3xl overflow-hidden w-full max-w-2xl shadow-2xl border border-white/50 flex flex-col max-h-[90dvh]"
+    >
+
+      <!-- Header -->
+      <div class="brand-gradient p-4 sm:p-5 text-white relative overflow-hidden shrink-0">
+        <div class="relative flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p id="meal-modal-category" class="text-[10px] tracking-[.18em] text-[#e8c78d] font-black">
+              CUSTOMIZE YOUR MEAL
+            </p>
+
+            <h3
+              id="meal-modal-title"
+              class="text-lg sm:text-2xl font-black mt-1 break-words"
+            >
+              餐點名稱
+            </h3>
+
+            <p
+              id="meal-modal-base-price"
+              class="text-sm text-white/75 mt-1"
+            >
+              基本價格 $0
+            </p>
+          </div>
+
+          <button
+            id="meal-modal-close"
+            type="button"
+            class="relative w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors shrink-0"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
         </div>
-        
-        <div class="order-list" id="orderListDisplay">
-            <div style="text-align:center; color:#ccc; margin-top:50px;">
-                <i class="fas fa-inbox" style="font-size:3rem; margin-bottom:10px;"></i><br>
-                正在連線到雲端資料庫...<br>
-                <span style="font-size:0.8rem; color:#666;">若長時間無反應，請檢查 Firebase Console 的匿名登入設定</span>
+      </div>
+
+
+      <!-- Content -->
+      <div
+        id="meal-modal-body"
+        class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 sm:p-6 space-y-5"
+      ></div>
+
+
+      <!-- Footer -->
+      <div class="p-4 sm:p-5 border-t border-[#e3d5c2] bg-[#fffdf9] shrink-0 safe-bottom">
+        <div class="flex items-center justify-between gap-4 mb-3">
+
+          <div>
+            <p class="text-xs text-[#806f5e] font-bold">餐點數量</p>
+            <div class="flex items-center gap-2.5 mt-1.5">
+              <button
+                id="modal-qty-minus"
+                type="button"
+                class="w-9 h-9 rounded-xl border border-[#dfcfbc] bg-white hover:bg-[#fff0ec] text-[#806f5e] flex items-center justify-center"
+              >
+                <i data-lucide="minus" class="w-4 h-4"></i>
+              </button>
+
+              <span
+                id="modal-qty"
+                class="w-7 text-center text-lg font-black text-[#2e2824]"
+              >
+                1
+              </span>
+
+              <button
+                id="modal-qty-plus"
+                type="button"
+                class="w-9 h-9 rounded-xl border border-[#dfcfbc] bg-white hover:bg-[#fff0ec] text-[#806f5e] flex items-center justify-center"
+              >
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
             </div>
+          </div>
+
+          <div class="text-right">
+            <p class="text-xs text-[#806f5e] font-bold">目前合計</p>
+            <p class="mt-1">
+              <span class="text-xs text-[#806f5e] font-bold">NT$</span>
+              <span
+                id="meal-modal-total"
+                class="text-3xl font-black text-[#a93628]"
+              >
+                0
+              </span>
+            </p>
+          </div>
+
         </div>
 
-        <div class="action-area">
-            <button class="btn-copy" onclick="copyOrders()"><i class="fas fa-copy"></i> 複製訂單內容</button>
-            <button class="btn-clear" onclick="clearAllOrders()"><i class="fas fa-trash-alt"></i> 結束今天訂購 (一鍵清空)</button>
-        </div>
+        <button
+          id="meal-modal-add-btn"
+          type="button"
+          class="crimson-gradient w-full py-3.5 sm:py-4 rounded-2xl text-white font-black text-base sm:text-lg shadow-lg shadow-[#a93628]/20 hover:brightness-105 active:scale-[.99] transition-all flex items-center justify-center gap-2"
+        >
+          <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+          加入餐點
+        </button>
+      </div>
+
     </div>
-</div>
+  </div>
 
-<footer>
-    製作宣告 By Arthur WU | V2.10 (Rules Alignment)
-</footer>
 
-<!-- AI 助手 FAB -->
-<div class="ai-fab" onclick="toggleAIChat()">
-    <i class="fas fa-robot"></i>
-</div>
+  <!-- =========================
+       Firebase + Application
+  ========================== -->
+  <script type="module">
 
-<!-- AI 聊天視窗 -->
-<div class="ai-chat-window" id="aiChatWindow">
-    <div class="ai-header">
-        <span><i class="fas fa-sparkles"></i> AI 點餐助手</span>
-        <span class="ai-close" onclick="toggleAIChat()">&times;</span>
-    </div>
-    <div class="ai-messages" id="aiMessages">
-        <div class="message msg-ai">
-            嗨！我是高田食堂的 AI 助手 ✨<br>
-            我可以幫您推薦餐點喔！<br>
-            例如：「我有 200 元想吃飽一點」、「想吃魚」、「推薦什麼定食？」
-        </div>
-    </div>
-    <div class="ai-input-area">
-        <input type="text" class="ai-input" id="aiInput" placeholder="輸入您的需求..." onkeypress="handleAIKeyPress(event)">
-        <button class="ai-send" onclick="sendAIMessage()"><i class="fas fa-paper-plane"></i></button>
-    </div>
-</div>
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 
-<div id="toast">訊息提示</div>
+    import {
+      getAuth,
+      signInAnonymously,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
-<!-- 自訂確認視窗 -->
-<div class="modal-overlay" id="confirmModal">
-    <div class="modal-box">
-        <div class="modal-msg" id="confirmMessage">確定要執行此操作嗎？</div>
-        <div class="modal-actions">
-            <button class="modal-btn modal-btn-no" onclick="closeConfirm()">取消</button>
-            <button class="modal-btn modal-btn-yes" onclick="onConfirmYes()">確定</button>
-        </div>
-    </div>
-</div>
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      deleteDoc,
+      doc,
+      updateDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-<!-- 加購優惠視窗 -->
-<div class="modal-overlay" id="addonModal">
-    <div class="modal-box" style="width: 350px; text-align: left;">
-        <h3 style="margin-top:0; text-align:center; color:var(--primary-color); border-bottom: 1px solid #eee; padding-bottom:10px;">✨ 加購優惠</h3>
-        <p id="addonTargetName" style="text-align:center; font-weight:bold; margin-bottom:15px; color:#555;"></p>
-        
-        <div id="addonList" style="display:flex; flex-direction:column; gap:8px; max-height:250px; overflow-y:auto;">
-            <!-- Generated via JS -->
-        </div>
-        
-        <div class="modal-actions" style="margin-top:20px;">
-            <button class="modal-btn modal-btn-no" onclick="closeAddonModal()">不用，謝謝</button>
-            <button class="modal-btn modal-btn-yes" onclick="confirmAddon()">加入購物車</button>
-        </div>
-    </div>
-</div>
 
-<script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, deleteDoc, updateDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    /* =========================================================
+       1. Store & Firebase Configuration (沿用高田原本專案與路徑)
+    ========================================================= */
 
-    // --- Firebase Configuration (User Provided) ---
-    const firebaseConfig = {
-        apiKey: "AIzaSyANGawGf-vaA_COKkYbFJN0yGcBZmwOxpw",
-        authDomain: "takada-4bbc4.firebaseapp.com",
-        projectId: "takada-4bbc4",
-        storageBucket: "takada-4bbc4.firebasestorage.app",
-        messagingSenderId: "956659079766",
-        appId: "1:956659079766:web:4404833a013911a67d39f7",
-        measurementId: "G-BG5SZKZMC1"
+    const STORES = {
+      "民族店": {
+        name: "民族店",
+        address: "新北市蘆洲區民族路174號",
+        phone: "(02) 8286-3916",
+        tel: "0282863916"
+      },
+      "長安店": {
+        name: "長安店",
+        address: "新北市蘆洲區長安街223號",
+        phone: "(02) 2847-6794",
+        tel: "0228476794"
+      }
     };
 
-    // --- Firebase Init ---
+    const STORE_CONFIG = {
+      storeName: "高田食堂",
+      cutoffHour: 10,
+      cutoffMinute: 0,
+      deliveryThreshold: 500,
+      appId: "takada_canteen",
+      collectionName: "orders"
+    };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyANGawGf-vaA_COKkYbFJN0yGcBZmwOxpw",
+      authDomain: "takada-4bbc4.firebaseapp.com",
+      projectId: "takada-4bbc4",
+      storageBucket: "takada-4bbc4.firebasestorage.app",
+      messagingSenderId: "956659079766",
+      appId: "1:956659079766:web:4404833a013911a67d39f7",
+      measurementId: "G-BG5SZKZMC1"
+    };
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    
-    // 定義應用程式 ID (請與 Firebase Rules 中的 appId 保持一致)
-    const appId = 'takada_canteen';
-    // 定義資料庫路徑 (符合 Rules: /artifacts/{appId}/public/data/...)
-    const COLLECTION_PATH = `artifacts/${appId}/public/data/orders`;
 
-    // --- UI Status ---
-    function setConnectionStatus(isConnected, msg = "") {
-        const el = document.getElementById("connStatus");
-        if (isConnected) {
-            el.className = "status-indicator connected";
-            el.innerHTML = '<i class="fas fa-circle"></i> 已連線';
-        } else {
-            el.className = "status-indicator disconnected";
-            el.innerHTML = `<i class="fas fa-times-circle"></i> 連線失敗 ${msg}`;
-        }
-    }
 
-    // --- 全域變數 ---
-    let currentCart = [];
-    let allOrders = [];
-    let editingOrderId = null; 
-    let editingDocId = null;
-    let pendingItem = null; // 暫存準備加入購物車的餐點
+    /* =========================================================
+       2. Categories & Add-on Definitions
+    ========================================================= */
 
-    // --- 加購項目清單 ---
-    const ADDON_ITEMS = [
-        { name: "咖哩醬加價購", price: 10 },
-        { name: "唐揚豆腐加價購", price: 48 },
-        { name: "唐揚雞加價購", price: 88 },
-        { name: "黃金豬排加價購", price: 88 },
-        { name: "升級定食加價購", price: 135 }
+    const CATEGORY_ORDER = [
+      "日式便當",
+      "定食",
+      "生丼飯",
+      "生魚片",
+      "握壽司",
+      "手捲/捲壽司",
+      "丼飯/麵/泡飯",
+      "茶碗蒸/蛋包飯/湯",
+      "炒物",
+      "炸物/沙拉",
+      "燒烤/串燒/小菜",
+      "飲料",
+      "加購優惠"
     ];
 
-    // --- 完整菜單資料 (Updated V2.9) ---
-    const menuData = {
-        "加購優惠": [
-             {name: "★升級定食加價購", price: 135}, {name: "★黃金豬排加價購", price: 88},
-             {name: "★唐揚雞加價購", price: 88}, {name: "★唐揚豆腐加價購", price: 48},
-             {name: "★咖哩醬加價購", price: 10}, {name: "★麒麟一番榨", price: 110}
-        ],
-        "日式便當": [
-            {name: "九品御膳弁當", price: 168}, {name: "照燒雞腿便當", price: 138},
-            {name: "日式豬排便當", price: 128}, {name: "咖哩豬排便當", price: 128},
-            {name: "挪威薄鹽鯖魚便當", price: 158}, 
-            {name: "特製燒肉便當", price: 128},
-            {name: "北海道鮭魚便當", price: 138}, {name: "炸蝦便當", price: 170},
-            {name: "牛小排便當", price: 168}, {name: "浦燒鰻魚飯", price: 250},
-            {name: "醬燒中卷便當", price: 158}, {name: "唐揚炸雞便當", price: 148},
-            {name: "味噌魚便當", price: 138}, {name: "鹽燒旬香魚便當", price: 148},
-            {name: "香魚甘露煮便當", price: 163}, {name: "竹筴魚便當", price: 180},
-            {name: "赤宗魚便當", price: 138}, {name: "禪風素食便當", price: 120}
-        ],
-        "定食": [
-            {name: "日式黃金豬排定食", price: 238}, {name: "傳奇照燒雞腿定食", price: 258},
-            {name: "大阪梅花燒肉定食", price: 248}, 
-            {name: "咖哩風味豬排定食", price: 248}, {name: "挪威薄鹽鯖魚定食", price: 248},
-            {name: "玫瑰鹽牛小排定食", price: 268}, {name: "炸蝦天婦羅定食", price: 268},
-            {name: "蒲燒鰻魚定食", price: 348}, {name: "北海道烤鮭魚定食", price: 248},
-            {name: "醬燒中卷定食", price: 268}, 
-            {name: "唐揚炸雞定食", price: 248}, 
-            {name: "自家漬味噌魚定食", price: 248}, {name: "鹽燒香魚定食", price: 248},
-            {name: "竹筴魚定食", price: 288}, 
-            {name: "香魚甘露煮定食", price: 263}, 
-            {name: "赤宗魚定食", price: 248}, {name: "三品生魚片定食", price: 278},
-            {name: "養生禪風定食", price: 238}
-        ],
-        "生丼飯": [
-            {name: "加炙燒", price: 20},
-            {name: "旗魚丼", price: 138}, {name: "三品生魚片丼", price: 165},
-            {name: "鮭魚親子丼", price: 220}, {name: "鮭魚肚丼", price: 235},
-            {name: "鮭魚海景丼", price: 250}, {name: "散壽司", price: 210},
-            {name: "蔥花鮪魚丼", price: 240}, {name: "星鰻海景丼", price: 250},
-            {name: "天使紅蝦海鮮丼", price: 280}, {name: "豪華盛合刺身丼", price: 380}
-        ],
-        "生魚片": [
-            {name: "加炙燒", price: 20}, {name: "旗魚生魚片", price: 170},
-            {name: "鮭魚生魚片", price: 210}, {name: "鮭魚肚", price: 230},
-            {name: "鮪魚生魚片", price: 240}, {name: "天使紅蝦刺身(三尾)", price: 200},
-            {name: "三品生魚片", price: 230}, {name: "五品生魚片", price: 285},
-            {name: "豪華盛合刺身", price: 395}
-        ],
-        "握壽司": [
-            {name: "加炙燒", price: 20}, {name: "綜合六貫握壽司", price: 190},
-            {name: "綜合三貫握壽司", price: 100}, {name: "炙燒鮭魚握壽司(三貫)", price: 115},
-            {name: "鮭魚握壽司(三貫)", price: 100}, {name: "鮪魚握壽司(三貫)", price: 115},
-            {name: "花枝握壽司(三貫)", price: 100}, {name: "鮮蝦握壽司(三貫)", price: 95},
-            {name: "蛋條握壽司(三貫)", price: 70}, {name: "蟹肉棒握壽司(三貫)", price: 70},
-            {name: "炙燒干貝握壽司(一貫)", price: 85}, 
-            {name: "炙燒天使紅蝦握壽司(二貫)", price: 90}, 
-            {name: "干貝握壽司(一貫)", price: 75}, 
-            {name: "星鰻握壽司(一貫)", price: 80} 
-        ],
-        "手捲/捲壽司": [
-            {name: "鮮蝦蘆筍手捲", price: 60}, {name: "鮮蝦手捲", price: 55},
-            {name: "蘆筍手捲", price: 50}, {name: "鮭魚卵手捲", price: 100},
-            {name: "蝦卵手捲", price: 60}, {name: "蔥花鮪魚手捲", price: 75},
-            {name: "玉米沙拉手捲", price: 50}, {name: "蟹肉棒手捲", price: 55},
-            {name: "小黃瓜手捲", price: 50}, {name: "綜合豆皮壽司(八個)", price: 100},
-            {name: "紫菜壽司", price: 100}, {name: "綜合花壽司", price: 100},
-            {name: "日式燒肉捲壽司(一條)", price: 115}, {name: "豬排沙拉捲壽司(一條)", price: 110}, 
-        ],
-        "丼飯/麵/泡飯": [
-            {name: "黃金豬排丼", price: 125}, {name: "照燒雞腿丼", price: 130},
-            {name: "經典牛丼", price: 125}, {name: "親子丼", price: 120},
-            {name: "唐揚雞丼", price: 135},
-            {name: "讚岐海陸湯烏龍", price: 110}, 
-            {name: "京都豆皮豬排湯烏龍", price: 148}, 
-            {name: "京都豆皮湯烏龍", price: 85}, 
-            {name: "鍋燒意麵", price: 95},
-            {name: "海陸泡飯", price: 85} 
-        ],
-        "茶碗蒸/蛋包飯/湯": [
-            {name: "茶碗蒸", price: 50}, {name: "茄汁蛋包飯", price: 85},
-            {name: "茄汁蛋包飯+(豬排/唐揚雞/炸蝦請備註)", price: 158}, {name: "咖哩蛋包飯", price: 85},
-            {name: "咖哩蛋包飯+(豬排/唐揚雞/炸蝦請備註)", price: 158}, {name: "土瓶蒸", price: 60},
-            {name: "養生蒜味雞湯", price: 70}, {name: "味噌蛋包魚湯", price: 35},
-            {name: "味噌湯(小)", price: 10}, {name: "紫米紅豆湯", price: 35}
-        ],
-        "炒物": [
-            {name: "鮭魚炒飯", price: 115}, {name: "夏威夷炒飯", price: 110},
-            {name: "櫻花蝦炒飯", price: 110}, 
-            {name: "讚岐炒烏龍", price: 110},
-            {name: "清炒時蔬", price: 100}, {name: "炒意麵", price: 75},
-            {name: "櫻花蝦炒時蔬", price: 100}, {name: "溫野菜", price: 95},
-            {name: "白飯", price: 15}
-        ],
-        "炸物/沙拉": [
-            {name: "酥炸黃金豬排沙拉", price: 100}, {name: "日式炸蝦天", price: 150},
-            {name: "唐揚炸雞", price: 105}, {name: "唐揚豆腐", price: 65},
-            {name: "野菜唐揚", price: 100}, {name: "單點炸蝦", price: 55},
-            {name: "高田特製沙拉", price: 70}, {name: "鮮蝦沙拉", price: 120},
-            {name: "洋芋沙拉(二球)", price: 45}, {name: "龍蝦沙拉", price: 50},
-            {name: "明太子沙拉", price: 50}
-        ],
-        "燒烤/串燒/小菜": [
-            {name: "醬燒中卷", price: 125}, {name: "薄鹽鯖魚", price: 110},
-            {name: "醬燒牛小排", price: 148}, {name: "鹽燒旬香魚", price: 110},
-            {name: "香魚甘露煮", price: 125}, {name: "照燒黃金雞腿", price: 115},
-            {name: "北海道烤鮭魚", price: 100}, {name: "自家漬味噌魚", price: 100},
-            {name: "蒲燒鰻魚", price: 270}, {name: "醬燒梅花肉", price: 95},
-            {name: "一夜干竹筴魚", price: 150}, {name: "鹽燒赤宗魚", price: 110},
-            {name: "和風牛肉串", price: 55}, {name: "孜然羊肉串", price: 55},
-            {name: "雪花豬肉串", price: 55}, {name: "綜合肉串(豬/羊/牛)", price: 149},
-            {name: "天使紅蝦串", price: 85}, {name: "綠綠花椰串", price: 30},
-            {name: "醬烤香菇串", price: 40}, {name: "香甜櫛瓜串", price: 30},
-            {name: "綜合海鮮串", price: 89}, {name: "玉子燒", price: 75},
-            {name: "日本海帶芽", price: 45}, {name: "胡麻綠花椰", price: 45},
-            {name: "干貝唇", price: 55}, {name: "甘味黑豆", price: 55},
-            {name: "鮭魚卵", price: 165}, {name: "蝦卵", price: 55}
-        ],
-        "飲料": [
-            {name: "冰清酒", price: 110}, {name: "溫清酒", price: 110},
-            {name: "可爾必思", price: 30}, {name: "可樂(玻璃瓶)", price: 25},
-            {name: "柳橙汁(玻璃瓶)", price: 25}, {name: "雪碧(玻璃瓶)", price: 25}
-        ]
+    const CATEGORY_TABS = ["全部", ...CATEGORY_ORDER];
+
+    const CATEGORY_DESCRIPTIONS = {
+      "日式便當": "現做日式便當，可於彈窗選擇加購優惠",
+      "定食": "豐盛日式定食，附湯與小菜",
+      "生丼飯": "新鮮刺身丼飯，支援加炙燒 (+$20) 與加購",
+      "生魚片": "現切刺身，支援加炙燒 (+$20)",
+      "握壽司": "手握壽司，未炙燒品項支援加炙燒 (+$20)",
+      "手捲/捲壽司": "現包海苔手捲與招牌花壽司",
+      "丼飯/麵/泡飯": "暖胃熟食丼飯、烏龍麵與湯泡飯",
+      "茶碗蒸/蛋包飯/湯": "蛋包飯加主菜可選豬排／唐揚雞／炸蝦",
+      "炒物": "鍋氣炒飯、炒麵與時蔬",
+      "炸物/沙拉": "酥脆日式炸物與清爽和風沙拉",
+      "燒烤/串燒/小菜": "炭香烤物、串燒與日式開胃小菜",
+      "飲料": "清酒與玻璃瓶裝冷飲",
+      "加購優惠": "單獨加點優惠品項與麒麟一番榨"
     };
 
-    // --- 初始化: 認證 & 監聽 ---
-    const initAuth = async () => {
-        try {
-            await signInAnonymously(auth);
-        } catch (error) {
-            console.error("Auth Error:", error);
-            setConnectionStatus(false, "(Auth Failed)");
-            showToast("登入失敗，請檢查 Firebase Console 的匿名登入設定");
-        }
+    const CATEGORY_ICONS = {
+      "日式便當": "utensils",
+      "定食": "utensils-crossed",
+      "生丼飯": "fish",
+      "生魚片": "fish",
+      "握壽司": "fish",
+      "手捲/捲壽司": "utensils",
+      "丼飯/麵/泡飯": "soup",
+      "茶碗蒸/蛋包飯/湯": "soup",
+      "炒物": "flame",
+      "炸物/沙拉": "salad",
+      "燒烤/串燒/小菜": "flame",
+      "飲料": "cup-soda",
+      "加購優惠": "sparkles"
     };
-    initAuth();
 
-    onAuthStateChanged(auth, (user) => {
-        if (user) {
-            console.log("Logged in:", user.uid);
-            setupRealtimeListener();
-        } else {
-            console.log("Logged out");
-            setConnectionStatus(false, "(Logged Out)");
-        }
+    const ADDON_ITEMS = [
+      { id: "addon_curry", name: "咖哩醬加價購", price: 10 },
+      { id: "addon_tofu", name: "唐揚豆腐加價購", price: 48 },
+      { id: "addon_chicken", name: "唐揚雞加價購", price: 88 },
+      { id: "addon_pork", name: "黃金豬排加價購", price: 88 },
+      { id: "addon_upgrade", name: "升級定食加價購", price: 135, isUpgradeSet: true }
+    ];
+
+    const OMURICE_CHOICES = ["豬排", "唐揚雞", "炸蝦"];
+
+
+    /* =========================================================
+       3. Complete Menu Data
+    ========================================================= */
+
+    const RAW_MENU = {
+      "日式便當": [
+        { name: "九品御膳弁當", price: 168, canAddon: true },
+        { name: "照燒雞腿便當", price: 138, canAddon: true },
+        { name: "日式豬排便當", price: 128, canAddon: true },
+        { name: "咖哩豬排便當", price: 128, canAddon: true },
+        { name: "挪威薄鹽鯖魚便當", price: 158, canAddon: true },
+        { name: "特製燒肉便當", price: 128, canAddon: true },
+        { name: "北海道鮭魚便當", price: 138, canAddon: true },
+        { name: "炸蝦便當", price: 170, canAddon: true },
+        { name: "牛小排便當", price: 168, canAddon: true },
+        { name: "蒲燒鰻魚飯", price: 250, canAddon: true },
+        { name: "醬燒中卷便當", price: 158, canAddon: true },
+        { name: "唐揚炸雞便當", price: 148, canAddon: true },
+        { name: "味噌魚便當", price: 138, canAddon: true },
+        { name: "鹽燒旬香魚便當", price: 148, canAddon: true },
+        { name: "香魚甘露煮便當", price: 163, canAddon: true },
+        { name: "竹筴魚便當", price: 180, canAddon: true },
+        { name: "赤宗魚便當", price: 138, canAddon: true },
+        { name: "禪風素食便當", price: 120, canAddon: true }
+      ],
+      "定食": [
+        { name: "日式黃金豬排定食", price: 238, canAddon: true, excludeUpgradeSet: true },
+        { name: "傳奇照燒雞腿定食", price: 258, canAddon: true, excludeUpgradeSet: true },
+        { name: "大阪梅花燒肉定食", price: 248, canAddon: true, excludeUpgradeSet: true },
+        { name: "咖哩風味豬排定食", price: 248, canAddon: true, excludeUpgradeSet: true },
+        { name: "挪威薄鹽鯖魚定食", price: 248, canAddon: true, excludeUpgradeSet: true },
+        { name: "玫瑰鹽牛小排定食", price: 268, canAddon: true, excludeUpgradeSet: true },
+        { name: "炸蝦天婦羅定食", price: 268, canAddon: true, excludeUpgradeSet: true },
+        { name: "蒲燒鰻魚定食", price: 348, canAddon: true, excludeUpgradeSet: true },
+        { name: "北海道烤鮭魚定食", price: 248, canAddon: true, excludeUpgradeSet: true },
+        { name: "醬燒中卷定食", price: 268, canAddon: true, excludeUpgradeSet: true },
+        { name: "唐揚炸雞定食", price: 248, canAddon: true, excludeUpgradeSet: true },
+        { name: "自家漬味噌魚定食", price: 248, canAddon: true, excludeUpgradeSet: true },
+        { name: "鹽燒香魚定食", price: 248, canAddon: true, excludeUpgradeSet: true },
+        { name: "竹筴魚定食", price: 288, canAddon: true, excludeUpgradeSet: true },
+        { name: "香魚甘露煮定食", price: 263, canAddon: true, excludeUpgradeSet: true },
+        { name: "赤宗魚定食", price: 248, canAddon: true, excludeUpgradeSet: true },
+        { name: "三品生魚片定食", price: 278, canAddon: true, excludeUpgradeSet: true },
+        { name: "養生禪風定食", price: 238, canAddon: true, excludeUpgradeSet: true }
+      ],
+      "生丼飯": [
+        { name: "旗魚丼", price: 138, canTorch: true, canAddon: true },
+        { name: "三品生魚片丼", price: 165, canTorch: true, canAddon: true },
+        { name: "鮭魚親子丼", price: 220, canTorch: true, canAddon: true },
+        { name: "鮭魚肚丼", price: 235, canTorch: true, canAddon: true },
+        { name: "鮭魚海景丼", price: 250, canTorch: true, canAddon: true },
+        { name: "散壽司", price: 210, canTorch: true, canAddon: true },
+        { name: "蔥花鮪魚丼", price: 240, canTorch: true, canAddon: true },
+        { name: "星鰻海景丼", price: 250, canTorch: true, canAddon: true },
+        { name: "天使紅蝦海鮮丼", price: 280, canTorch: true, canAddon: true },
+        { name: "豪華盛合刺身丼", price: 380, canTorch: true, canAddon: true }
+      ],
+      "生魚片": [
+        { name: "旗魚生魚片", price: 170, canTorch: true },
+        { name: "鮭魚生魚片", price: 210, canTorch: true },
+        { name: "鮭魚肚", price: 230, canTorch: true },
+        { name: "鮪魚生魚片", price: 240, canTorch: true },
+        { name: "天使紅蝦刺身(三尾)", price: 200, canTorch: true },
+        { name: "三品生魚片", price: 230, canTorch: true },
+        { name: "五品生魚片", price: 285, canTorch: true },
+        { name: "豪華盛合刺身", price: 395, canTorch: true }
+      ],
+      "握壽司": [
+        { name: "綜合六貫握壽司", price: 190, canTorch: true },
+        { name: "綜合三貫握壽司", price: 100, canTorch: true },
+        { name: "炙燒鮭魚握壽司(三貫)", price: 115 },
+        { name: "鮭魚握壽司(三貫)", price: 100, canTorch: true },
+        { name: "鮪魚握壽司(三貫)", price: 115, canTorch: true },
+        { name: "花枝握壽司(三貫)", price: 100, canTorch: true },
+        { name: "鮮蝦握壽司(三貫)", price: 95, canTorch: true },
+        { name: "蛋條握壽司(三貫)", price: 70 },
+        { name: "蟹肉棒握壽司(三貫)", price: 70 },
+        { name: "炙燒干貝握壽司(一貫)", price: 85 },
+        { name: "炙燒天使紅蝦握壽司(二貫)", price: 90 },
+        { name: "干貝握壽司(一貫)", price: 75, canTorch: true },
+        { name: "星鰻握壽司(一貫)", price: 80, canTorch: true }
+      ],
+      "手捲/捲壽司": [
+        { name: "鮮蝦蘆筍手捲", price: 60 },
+        { name: "鮮蝦手捲", price: 55 },
+        { name: "蘆筍手捲", price: 50 },
+        { name: "鮭魚卵手捲", price: 100 },
+        { name: "蝦卵手捲", price: 60 },
+        { name: "蔥花鮪魚手捲", price: 75 },
+        { name: "玉米沙拉手捲", price: 50 },
+        { name: "蟹肉棒手捲", price: 55 },
+        { name: "小黃瓜手捲", price: 50 },
+        { name: "綜合豆皮壽司(八個)", price: 100 },
+        { name: "紫菜壽司", price: 100 },
+        { name: "綜合花壽司", price: 100 },
+        { name: "日式燒肉捲壽司(一條)", price: 115 },
+        { name: "豬排沙拉捲壽司(一條)", price: 110 }
+      ],
+      "丼飯/麵/泡飯": [
+        { name: "黃金豬排丼", price: 125, canAddon: true },
+        { name: "照燒雞腿丼", price: 130, canAddon: true },
+        { name: "經典牛丼", price: 125, canAddon: true },
+        { name: "親子丼", price: 120, canAddon: true },
+        { name: "唐揚雞丼", price: 135, canAddon: true },
+        { name: "讚岐海陸湯烏龍", price: 110, canAddon: true },
+        { name: "京都豆皮豬排湯烏龍", price: 148, canAddon: true },
+        { name: "京都豆皮湯烏龍", price: 85, canAddon: true },
+        { name: "鍋燒意麵", price: 95, canAddon: true },
+        { name: "海陸泡飯", price: 85, canAddon: true }
+      ],
+      "茶碗蒸/蛋包飯/湯": [
+        { name: "茄汁蛋包飯", price: 85, canAddon: true },
+        { name: "茄汁蛋包飯（附主菜）", price: 158, canAddon: true, omuriceChoices: OMURICE_CHOICES },
+        { name: "咖哩蛋包飯", price: 85, canAddon: true },
+        { name: "咖哩蛋包飯（附主菜）", price: 158, canAddon: true, omuriceChoices: OMURICE_CHOICES },
+        { name: "茶碗蒸", price: 50 },
+        { name: "土瓶蒸", price: 60 },
+        { name: "養生蒜味雞湯", price: 70 },
+        { name: "味噌蛋包魚湯", price: 35 },
+        { name: "味噌湯(小)", price: 10 },
+        { name: "紫米紅豆湯", price: 35 }
+      ],
+      "炒物": [
+        { name: "鮭魚炒飯", price: 115, canAddon: true },
+        { name: "夏威夷炒飯", price: 110, canAddon: true },
+        { name: "櫻花蝦炒飯", price: 110, canAddon: true },
+        { name: "讚岐炒烏龍", price: 110, canAddon: true },
+        { name: "炒意麵", price: 75, canAddon: true },
+        { name: "清炒時蔬", price: 100 },
+        { name: "櫻花蝦炒時蔬", price: 100 },
+        { name: "溫野菜", price: 95 },
+        { name: "白飯", price: 15 }
+      ],
+      "炸物/沙拉": [
+        { name: "酥炸黃金豬排沙拉", price: 100 },
+        { name: "日式炸蝦天", price: 150 },
+        { name: "唐揚炸雞", price: 105 },
+        { name: "唐揚豆腐", price: 65 },
+        { name: "野菜唐揚", price: 100 },
+        { name: "單點炸蝦", price: 55 },
+        { name: "高田特製沙拉", price: 70 },
+        { name: "鮮蝦沙拉", price: 120 },
+        { name: "洋芋沙拉(二球)", price: 45 },
+        { name: "龍蝦沙拉", price: 50 },
+        { name: "明太子沙拉", price: 50 }
+      ],
+      "燒烤/串燒/小菜": [
+        { name: "醬燒中卷", price: 125 },
+        { name: "薄鹽鯖魚", price: 110 },
+        { name: "醬燒牛小排", price: 148 },
+        { name: "鹽燒旬香魚", price: 110 },
+        { name: "香魚甘露煮", price: 125 },
+        { name: "照燒黃金雞腿", price: 115 },
+        { name: "北海道烤鮭魚", price: 100 },
+        { name: "自家漬味噌魚", price: 100 },
+        { name: "蒲燒鰻魚", price: 270 },
+        { name: "醬燒梅花肉", price: 95 },
+        { name: "一夜干竹筴魚", price: 150 },
+        { name: "鹽燒赤宗魚", price: 110 },
+        { name: "和風牛肉串", price: 55 },
+        { name: "孜然羊肉串", price: 55 },
+        { name: "雪花豬肉串", price: 55 },
+        { name: "綜合肉串(豬/羊/牛)", price: 149 },
+        { name: "天使紅蝦串", price: 85 },
+        { name: "綠綠花椰串", price: 30 },
+        { name: "醬烤香菇串", price: 40 },
+        { name: "香甜櫛瓜串", price: 30 },
+        { name: "綜合海鮮串", price: 89 },
+        { name: "玉子燒", price: 75 },
+        { name: "日本海帶芽", price: 45 },
+        { name: "胡麻綠花椰", price: 45 },
+        { name: "干貝唇", price: 55 },
+        { name: "甘味黑豆", price: 55 },
+        { name: "鮭魚卵", price: 165 },
+        { name: "蝦卵", price: 55 }
+      ],
+      "飲料": [
+        { name: "冰清酒", price: 110 },
+        { name: "溫清酒", price: 110 },
+        { name: "可爾必思", price: 30 },
+        { name: "可樂(玻璃瓶)", price: 25 },
+        { name: "柳橙汁(玻璃瓶)", price: 25 },
+        { name: "雪碧(玻璃瓶)", price: 25 }
+      ],
+      "加購優惠": [
+        { name: "升級定食加價購", price: 135 },
+        { name: "黃金豬排加價購", price: 88 },
+        { name: "唐揚雞加價購", price: 88 },
+        { name: "唐揚豆腐加價購", price: 48 },
+        { name: "咖哩醬加價購", price: 10 },
+        { name: "麒麟一番榨", price: 110 }
+      ]
+    };
+
+    const MENU_DATA = [];
+    let autoId = 1;
+    CATEGORY_ORDER.forEach((category) => {
+      (RAW_MENU[category] || []).forEach((item) => {
+        MENU_DATA.push({
+          id: `m${autoId++}`,
+          category,
+          icon: CATEGORY_ICONS[category] || "utensils",
+          canTorch: Boolean(item.canTorch),
+          canAddon: Boolean(item.canAddon),
+          excludeUpgradeSet: Boolean(item.excludeUpgradeSet),
+          omuriceChoices: item.omuriceChoices || null,
+          name: item.name,
+          price: item.price
+        });
+      });
     });
 
-    function setupRealtimeListener() {
-        const q = collection(db, COLLECTION_PATH);
-        
-        onSnapshot(q, (snapshot) => {
-            setConnectionStatus(true); // 成功收到資料
-            const orders = [];
-            snapshot.forEach((doc) => {
-                orders.push({ ...doc.data(), docId: doc.id });
-            });
-            orders.sort((a, b) => b.id - a.id);
-            allOrders = orders;
-            renderOrderList();
-        }, (error) => {
-            console.error("Firestore Error:", error);
-            setConnectionStatus(false, "(Error)");
-            if (error.code === 'permission-denied') {
-                showToast("權限錯誤：請檢查 Firestore Rules");
-            } else {
-                showToast("連線中斷，請重新整理");
-            }
-        });
-    }
 
-    // --- Modal 邏輯 (Alert) ---
-    let confirmCallback = null;
+    /* =========================================================
+       4. Application State
+    ========================================================= */
 
-    window.showConfirm = function(msg, callback) {
-        document.getElementById('confirmMessage').innerText = msg;
-        document.getElementById('confirmModal').style.display = 'flex';
-        confirmCallback = callback;
-    }
-
-    window.closeConfirm = function() {
-        document.getElementById('confirmModal').style.display = 'none';
-        confirmCallback = null;
-    }
-
-    window.onConfirmYes = function() {
-        if (confirmCallback) confirmCallback();
-        closeConfirm();
-    }
-
-    // --- Addon Modal 邏輯 (加購優惠) ---
-    window.showAddonModal = function(item) {
-        pendingItem = item;
-        document.getElementById('addonTargetName').innerText = `已選擇：${item.name} ($${item.price})`;
-        
-        const list = document.getElementById('addonList');
-        list.innerHTML = ""; // Clear existing
-
-        ADDON_ITEMS.forEach((addon, index) => {
-            const div = document.createElement('div');
-            div.className = 'addon-item';
-            div.innerHTML = `
-                <input type="checkbox" id="addon_${index}" value="${index}">
-                <label for="addon_${index}">${addon.name} <span class="addon-price">+$${addon.price}</span></label>
-            `;
-            list.appendChild(div);
-        });
-
-        document.getElementById('addonModal').style.display = 'flex';
-    }
-
-    window.closeAddonModal = function() {
-        document.getElementById('addonModal').style.display = 'none';
-        // 如果取消加購，視為"不加購"並加入原餐點
-        if (pendingItem) {
-            addToCart(pendingItem); 
-            pendingItem = null;
-        }
-    }
-
-    // 當使用者點擊"加入購物車" (包含選取的加購項目)
-    window.confirmAddon = function() {
-        if (!pendingItem) return;
-        
-        // 先加入主餐點
-        addToCart(pendingItem);
-
-        // 檢查加購
-        ADDON_ITEMS.forEach((addon, index) => {
-            const checkbox = document.getElementById(`addon_${index}`);
-            if (checkbox.checked) {
-                addToCart(addon);
-            }
-        });
-
-        pendingItem = null;
-        document.getElementById('addonModal').style.display = 'none';
-        showToast("餐點與加購項目已加入！");
-    }
-
-    // --- 初始化 ---
-    window.onload = function() {
-        updateClock();
-        setInterval(updateClock, 1000);
-        document.getElementById("currentDate").innerText = new Date().toLocaleDateString();
-        renderCategories();
-        updateStoreInfo(); // 初始化電話
-        
-        // 設定地點變更事件
-        document.getElementById("locationSelect").addEventListener("change", updateStoreInfo);
-
-        let defaultCat = "日式便當";
-        if (!menuData[defaultCat]) defaultCat = Object.keys(menuData)[0];
-        
-        const btnToClick = Array.from(document.querySelectorAll('.cat-btn')).find(b => b.innerText === defaultCat);
-        if(btnToClick) btnToClick.click();
-        else renderMenu(Object.keys(menuData)[0]); 
+    const state = {
+      user: null,
+      orders: [],
+      cart: [],
+      editingDocId: null,
+      editingOriginalCreatedAtMs: null,
+      isPastCutoff: false,
+      activeCategory: "日式便當",
+      searchQuery: "",
+      selectedLocation: localStorage.getItem("takada_selected_store") || "民族店",
+      modalItem: null,
+      modalOptions: {
+        torched: false,
+        omuriceChoice: null,
+        addons: [],
+        remark: ""
+      },
+      modalQty: 1
     };
 
-    function updateStoreInfo() {
-        const location = document.getElementById("locationSelect").value;
-        const phoneEl = document.getElementById("storePhone");
-        if (location === "長安店") {
-            phoneEl.innerText = "訂餐電話: (02) 2847-6794";
-        } else if (location === "民族店") {
-            phoneEl.innerText = "訂餐電話: (02) 8286-3916";
-        }
+
+    /* =========================================================
+       5. Helpers & Legacy Compatibility
+    ========================================================= */
+
+    const $ = (id) => document.getElementById(id);
+
+    const money = (value) => Number(value || 0).toLocaleString("zh-TW");
+
+    const escapeHTML = (value = "") =>
+      String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+
+    const getOrdersRef = () =>
+      collection(
+        db,
+        "artifacts",
+        STORE_CONFIG.appId,
+        "public",
+        "data",
+        STORE_CONFIG.collectionName
+      );
+
+    function formatTimeHHMM(ms) {
+      if (!ms || Number.isNaN(Number(ms))) return "";
+      const d = new Date(Number(ms));
+      if (Number.isNaN(d.getTime())) return "";
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
     }
 
-    function updateClock() {
-        const now = new Date();
-        const hours = String(now.getHours()).padStart(2, '0');
-        const minutes = String(now.getMinutes()).padStart(2, '0');
-        const seconds = String(now.getSeconds()).padStart(2, '0');
-        const clockEl = document.getElementById("clock");
-        const deadlineEl = document.getElementById("deadlineMsg");
-        const clockArea = document.getElementById("clockArea");
-
-        clockEl.innerText = `${hours}:${minutes}:${seconds}`;
-
-        if (now.getHours() >= 10) { 
-             clockArea.classList.add("time-over");
-             deadlineEl.innerHTML = "<i class='fas fa-exclamation-triangle'></i> 已過 10:00 截止時間";
-        } else {
-             clockArea.classList.remove("time-over");
-             deadlineEl.innerHTML = "<i class='far fa-clock'></i> 每日 10:00 截止";
-        }
+    function isTimePastCutoff(ms) {
+      if (!ms || Number.isNaN(Number(ms))) return false;
+      const d = new Date(Number(ms));
+      if (Number.isNaN(d.getTime())) return false;
+      const mins = d.getHours() * 60 + d.getMinutes();
+      const cutoffMins = STORE_CONFIG.cutoffHour * 60 + STORE_CONFIG.cutoffMinute;
+      return mins >= cutoffMins;
     }
 
-    // --- 渲染 UI (分兩列) ---
-    function renderCategories() {
-        const container1 = document.getElementById("categoryTabs1");
-        const container2 = document.getElementById("categoryTabs2");
-        const categories = Object.keys(menuData);
-        
-        // 分類切分點: "丼飯/麵/泡飯"
-        const splitIndex = categories.findIndex(c => c === "丼飯/麵/泡飯");
-        
-        categories.forEach((cat, index) => {
-            const btn = document.createElement("button");
-            if (cat === "加購優惠") {
-                btn.className = `cat-btn promo-btn`;
-                btn.innerHTML = `<i class="fas fa-fire-alt"></i> ${cat}`;
-            } else {
-                btn.className = `cat-btn`;
-                btn.innerText = cat;
-            }
-            btn.onclick = () => {
-                document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                renderMenu(cat);
-            };
+    function parseLegacyTimestamp(str) {
+      if (!str) return 0;
+      const cleaned = String(str).trim();
+      const direct = Date.parse(cleaned);
+      if (!Number.isNaN(direct)) return direct;
 
-            if (index < splitIndex && splitIndex !== -1) {
-                container1.appendChild(btn);
-            } else {
-                container2.appendChild(btn);
-            }
-        });
+      // 處理中文 locale 格式，例如 "2026/12/1 上午9:35:00" 或 "2026/12/1 下午1:05:10"
+      const match = cleaned.match(
+        /(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\s*(上午|下午)?\s*(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/
+      );
+      if (!match) return 0;
+      const year = Number(match[1]);
+      const month = Number(match[2]) - 1;
+      const day = Number(match[3]);
+      const meridiem = match[4];
+      let hour = Number(match[5]);
+      const minute = Number(match[6]);
+      const second = Number(match[7] || 0);
+      if (meridiem === "下午" && hour < 12) hour += 12;
+      if (meridiem === "上午" && hour === 12) hour = 0;
+      return new Date(year, month, day, hour, minute, second).getTime();
     }
 
-    function renderMenu(category) {
-        const container = document.getElementById("menuGrid");
-        container.innerHTML = "";
-        if (!menuData[category]) return;
-        menuData[category].forEach(item => {
-            const div = document.createElement("div");
-            div.className = "menu-item";
-            div.innerHTML = `
-                <div class="item-name">${item.name}</div>
-                <div class="item-price">$${item.price}</div>
-            `;
-            // 修改：點擊觸發加購視窗
-            div.onclick = () => showAddonModal(item);
-            container.appendChild(div);
-        });
+    function inferCategoryByName(rawName = "") {
+      const cleanName = String(rawName).replace(/^★/, "").trim();
+      if (!cleanName) return "其他品項";
+
+      if (cleanName === "浦燒鰻魚飯") return "日式便當";
+      if (cleanName.includes("蛋包飯")) return "茶碗蒸/蛋包飯/湯";
+      if (cleanName === "加炙燒") return "生丼飯";
+      if (ADDON_ITEMS.some((a) => a.name === cleanName) || cleanName.includes("加價購")) {
+        return "加購優惠";
+      }
+
+      const exact = MENU_DATA.find((m) => m.name === cleanName);
+      if (exact) return exact.category;
+
+      const partial = MENU_DATA.find(
+        (m) => m.name.includes(cleanName) || cleanName.includes(m.name)
+      );
+      return partial ? partial.category : "其他品項";
     }
 
-    // --- 購物車 ---
-    window.addToCart = function(item) {
-        currentCart.push(item);
-        updateCartDisplay();
-    }
+    function normalizeOrder(docId, data = {}) {
+      const createdAtMs =
+        data.createdAt?.toMillis?.() ||
+        Number(data.createdAtMs || 0) ||
+        (typeof data.id === "number" ? data.id : 0) ||
+        parseLegacyTimestamp(data.timestamp) ||
+        0;
 
-    window.updateCartDisplay = function() {
-        document.getElementById("cartCount").innerText = currentCart.length;
-        const list = document.getElementById("selectionList");
-        list.innerHTML = "";
-        if (currentCart.length === 0) {
-            list.innerHTML = '<div style="color:#999; text-align:center; padding: 20px 0; grid-column: 1 / -1;">尚未選擇餐點</div>';
-        }
-        let total = 0;
-        currentCart.forEach((item, index) => {
-            total += item.price;
-            const div = document.createElement("div");
-            div.className = "selection-item";
-            div.innerHTML = `
-                <div style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.name}</div>
-                <div style="margin-left:5px; font-weight:bold; color:#A93628;">$${item.price}</div>
-                <div onclick="removeFromCart(${index})" style="cursor:pointer;color:#ccc; margin-left:8px; padding:0 5px;">
-                    <i class="fas fa-times"></i>
-                </div>
-            `;
-            list.appendChild(div);
-        });
-        document.getElementById("cartTotal").innerText = total;
-    }
+      const updatedAtMs =
+        data.updatedAt?.toMillis?.() ||
+        Number(data.updatedAtMs || 0) ||
+        null;
 
-    window.removeFromCart = function(index) {
-        currentCart.splice(index, 1);
-        updateCartDisplay();
-    }
+      // 新版格式：items 為陣列
+      if (Array.isArray(data.items)) {
+        const items = data.items.map((item, idx) => ({
+          id: item.id || `item_${idx}`,
+          cartId: item.cartId || `${docId}-${idx}`,
+          category: item.category || inferCategoryByName(item.name),
+          name: item.name || "未命名餐點",
+          basePrice: Number(item.basePrice ?? item.price ?? 0),
+          price: Number(item.price ?? 0),
+          qty: Number(item.qty || 1),
+          options: {
+            torched: Boolean(item.options?.torched),
+            omuriceChoice: item.options?.omuriceChoice || null,
+            addons: Array.isArray(item.options?.addons) ? item.options.addons : []
+          },
+          remark: item.remark || ""
+        }));
 
-    // --- 訂單處理 ---
-    window.trySubmitOrder = function() {
-        const now = new Date();
-        const name = document.getElementById("userName").value.trim();
-        
-        if (!name) { showToast("請輸入姓名！"); return; }
-        if (currentCart.length === 0) { showToast("請至少選擇一樣餐點！"); return; }
+        const computedTotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
 
-        if (now.getHours() >= 10) {
-            showConfirm("已超過訂購時間，請與訂餐發起人再次確認，避免沒訂到餐點!!!", function() {
-                submitOrder();
-            });
-        } else {
-            submitOrder();
-        }
-    }
-
-    window.submitOrder = async function() {
-        const submitBtn = document.getElementById("submitBtn");
-        submitBtn.disabled = true;
-
-        const name = document.getElementById("userName").value.trim();
-        const note = document.getElementById("orderNote").value.trim(); // 取得備註
-        const location = document.getElementById("locationSelect").value;
-        
-        const orderDetails = currentCart.map(i => i.name).join(", ");
-        const orderPrice = currentCart.reduce((sum, i) => sum + i.price, 0);
-        const timestampId = editingOrderId || Date.now();
-
-        const newOrderData = {
-            id: timestampId,
-            name: name,
-            note: note, // 儲存備註
-            items: orderDetails,
-            rawItems: JSON.parse(JSON.stringify(currentCart)), 
-            price: orderPrice,
-            location: location,
-            timestamp: new Date().toLocaleString()
+        return {
+          docId,
+          isLegacy: false,
+          userName: data.userName || data.name || "未命名",
+          location: data.location || "",
+          items,
+          orderNote: data.orderNote || "",
+          total: Number(data.total ?? computedTotal),
+          createdAtMs,
+          updatedAtMs
         };
+      }
+
+      // 舊版 Takana.txt 格式相容轉換
+      const legacyItems = [];
+      if (Array.isArray(data.rawItems) && data.rawItems.length > 0) {
+        const grouped = new Map();
+        data.rawItems.forEach((raw) => {
+          const cleanName = String(raw.name || "").replace(/^★/, "").trim();
+          const price = Number(raw.price || 0);
+          const key = `${cleanName}__${price}`;
+          if (grouped.has(key)) {
+            grouped.get(key).qty += 1;
+          } else {
+            grouped.set(key, {
+              id: `legacy_${grouped.size}`,
+              cartId: `${docId}-legacy-${grouped.size}`,
+              category: inferCategoryByName(cleanName),
+              name: cleanName === "浦燒鰻魚飯" ? "蒲燒鰻魚飯" : cleanName,
+              basePrice: price,
+              price,
+              qty: 1,
+              options: { torched: false, omuriceChoice: null, addons: [] },
+              remark: ""
+            });
+          }
+        });
+        legacyItems.push(...grouped.values());
+      } else if (typeof data.items === "string" && data.items.trim()) {
+        const parts = data.items.split(",").map((s) => s.trim()).filter(Boolean);
+        parts.forEach((name, idx) => {
+          const cleanName = name.replace(/^★/, "").trim();
+          const matched = MENU_DATA.find((m) => m.name === cleanName);
+          legacyItems.push({
+            id: `legacy_str_${idx}`,
+            cartId: `${docId}-legacystr-${idx}`,
+            category: inferCategoryByName(cleanName),
+            name: cleanName,
+            basePrice: matched ? matched.price : 0,
+            price: matched ? matched.price : 0,
+            qty: 1,
+            options: { torched: false, omuriceChoice: null, addons: [] },
+            remark: ""
+          });
+        });
+      }
+
+      const legacyTotal = Number(
+        data.price ??
+        data.total ??
+        legacyItems.reduce((sum, i) => sum + i.price * i.qty, 0)
+      );
+
+      return {
+        docId,
+        isLegacy: true,
+        userName: data.name || data.userName || "未命名",
+        location: data.location || "",
+        items: legacyItems,
+        orderNote: data.note || "",
+        total: legacyTotal,
+        createdAtMs,
+        updatedAtMs
+      };
+    }
+
+    function setConnectionStatus(status, text) {
+      const el = $("conn-status");
+      if (!el) return;
+      if (status === "connected") {
+        el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-[#2f7d59]/35 text-[#b9f3d6] border border-[#2f7d59]/50 whitespace-nowrap";
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#4ade80]"></span>${escapeHTML(text || "已連線")}`;
+      } else if (status === "error") {
+        el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-red-500/30 text-red-100 border border-red-400/40 whitespace-nowrap";
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>${escapeHTML(text || "連線異常")}`;
+      } else {
+        el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-white/10 text-white/80 whitespace-nowrap";
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>${escapeHTML(text || "連線中")}`;
+      }
+    }
+
+
+    /* =========================================================
+       6. Store Selector
+    ========================================================= */
+
+    function updateStoreUI() {
+      const store = STORES[state.selectedLocation] || STORES["民族店"];
+      $("location-select").value = store.name;
+      $("store-phone-link").href = `tel:${store.tel}`;
+      $("store-phone-text").textContent = `訂購專線：${store.phone}`;
+      $("store-map-link").href = `https://maps.google.com/?q=${encodeURIComponent(store.address)}`;
+      $("store-address-text").textContent = store.address;
+    }
+
+    $("location-select").addEventListener("change", (e) => {
+      state.selectedLocation = e.target.value;
+      localStorage.setItem("takada_selected_store", state.selectedLocation);
+      updateStoreUI();
+    });
+
+
+    /* =========================================================
+       7. System Modal
+    ========================================================= */
+
+    let systemModalCallback = null;
+
+    function showModal(title, message, type = "info", onConfirm = null) {
+      const modal = $("system-modal");
+      const header = $("system-modal-header");
+      const icon = $("system-modal-icon");
+      const titleEl = $("system-modal-title");
+      const messageEl = $("system-modal-message");
+      const cancelBtn = $("system-modal-cancel");
+      const confirmBtn = $("system-modal-confirm");
+
+      titleEl.textContent = title;
+      messageEl.textContent = message;
+
+      header.className = "p-5 text-white flex items-center gap-3";
+      confirmBtn.className = "px-6 py-2.5 rounded-xl text-white font-black shadow-md transition-colors";
+
+      if (type === "success") {
+        header.classList.add("bg-[#2f7d59]");
+        confirmBtn.classList.add("bg-[#2f7d59]", "hover:bg-[#256548]");
+        icon.setAttribute("data-lucide", "circle-check-big");
+      } else if (type === "warning") {
+        header.classList.add("bg-[#b9823d]");
+        confirmBtn.classList.add("bg-[#b9823d]", "hover:bg-[#9c682e]");
+        icon.setAttribute("data-lucide", "triangle-alert");
+      } else if (type === "error") {
+        header.classList.add("bg-[#2e2824]");
+        confirmBtn.classList.add("bg-[#2e2824]", "hover:bg-[#433933]");
+        icon.setAttribute("data-lucide", "octagon-alert");
+      } else if (type === "confirm") {
+        header.classList.add("bg-[#8b281c]");
+        confirmBtn.classList.add("bg-[#a93628]", "hover:bg-[#8b281c]");
+        icon.setAttribute("data-lucide", "circle-help");
+      } else {
+        header.classList.add("bg-[#2e2824]");
+        confirmBtn.classList.add("bg-[#a93628]", "hover:bg-[#8b281c]");
+        icon.setAttribute("data-lucide", "info");
+      }
+
+      if (type === "confirm") {
+        cancelBtn.classList.remove("hidden");
+      } else {
+        cancelBtn.classList.add("hidden");
+      }
+
+      systemModalCallback = onConfirm;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeSystemModal() {
+      $("system-modal").classList.add("hidden");
+      $("system-modal").classList.remove("flex");
+      systemModalCallback = null;
+    }
+
+    $("system-modal-cancel").addEventListener("click", closeSystemModal);
+
+    $("system-modal-confirm").addEventListener("click", async () => {
+      const callback = systemModalCallback;
+      closeSystemModal();
+      if (callback) {
+        try {
+          await callback();
+        } catch (error) {
+          console.error(error);
+          showModal("操作失敗", "系統處理時發生問題，請稍後再試。", "error");
+        }
+      }
+    });
+
+
+    /* =========================================================
+       8. Search & Categories & Menu Rendering
+    ========================================================= */
+
+    const searchInput = $("menu-search-input");
+    const clearSearchBtn = $("clear-search-btn");
+
+    searchInput.addEventListener("input", (e) => {
+      state.searchQuery = e.target.value.trim();
+      if (state.searchQuery) {
+        clearSearchBtn.classList.remove("hidden");
+      } else {
+        clearSearchBtn.classList.add("hidden");
+      }
+      renderMenu();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      state.searchQuery = "";
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      renderMenu();
+      searchInput.focus();
+    });
+
+    function renderCategories() {
+      $("category-filters").innerHTML = CATEGORY_TABS.map((category) => {
+        const active = state.activeCategory === category;
+        const isPromo = category === "加購優惠";
+
+        return `
+          <button
+            type="button"
+            onclick="setCategory('${category}')"
+            class="
+              category-btn
+              ${active ? "active" : ""}
+              ${isPromo ? "promo-cat" : ""}
+              whitespace-nowrap
+              px-3.5
+              py-2
+              rounded-full
+              border
+              ${active
+                ? ""
+                : "border-[#dfcfbc] bg-white text-[#806f5e] hover:border-[#a93628] hover:text-[#a93628]"
+              }
+              text-xs sm:text-sm
+              font-black
+              shrink-0
+            "
+          >
+            ${isPromo ? "★ " : ""}${category}
+          </button>
+        `;
+      }).join("");
+    }
+
+    window.setCategory = (category) => {
+      state.activeCategory = category;
+      if (state.searchQuery) {
+        state.searchQuery = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.add("hidden");
+      }
+      renderCategories();
+      renderMenu();
+    };
+
+    function renderMenuCard(item) {
+      const tags = [];
+      if (item.omuriceChoices) tags.push("必選主菜");
+      if (item.canTorch) tags.push("可炙燒 +$20");
+      if (item.canAddon) tags.push("可加購");
+
+      const badgeText =
+        item.omuriceChoices || item.canTorch || item.canAddon
+          ? "可客製"
+          : item.category === "加購優惠"
+            ? "優惠"
+            : "單點";
+
+      const badgeClass =
+        item.omuriceChoices || item.canTorch || item.canAddon
+          ? "bg-[#fff0ec] text-[#a93628]"
+          : item.category === "加購優惠"
+            ? "bg-[#fff6e8] text-[#a15c15]"
+            : "bg-[#f4efe8] text-[#8d7d6d]";
+
+      return `
+        <button
+          type="button"
+          onclick="openMealModal('${item.id}')"
+          class="
+            menu-card
+            text-left
+            bg-white
+            rounded-2xl
+            border
+            border-[#e6d7c5]
+            p-3 sm:p-4
+            min-h-[136px]
+            flex
+            flex-col
+            min-w-0
+          "
+        >
+          <div class="flex items-start justify-between gap-1.5">
+            <span class="w-8 h-8 rounded-xl bg-[#fff0ec] text-[#a93628] flex items-center justify-center shrink-0">
+              <i data-lucide="${item.icon || "utensils"}" class="w-4 h-4"></i>
+            </span>
+
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-black whitespace-nowrap ${badgeClass}">
+              ${badgeText}
+            </span>
+          </div>
+
+          <div class="mt-3 flex-1 min-w-0">
+            <h5 class="font-black text-sm text-[#2e2824] leading-snug line-clamp-2 break-words">
+              ${escapeHTML(item.name)}
+            </h5>
+
+            ${
+              tags.length
+                ? `<p class="text-[10px] text-[#9c682e] mt-1.5 font-bold truncate">${tags.join("・")}</p>`
+                : ""
+            }
+          </div>
+
+          <div class="mt-3 flex items-end justify-between gap-1">
+            <div>
+              <span class="text-[10px] text-[#9a8978] font-bold">NT$</span>
+              <span class="text-xl sm:text-2xl font-black text-[#a93628]">${money(item.price)}</span>
+            </div>
+
+            <span class="text-[#b9823d] shrink-0">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i>
+            </span>
+          </div>
+        </button>
+      `;
+    }
+
+    function renderMenu() {
+      const container = $("menu-container");
+
+      // 搜尋模式：跨全分類即時搜尋
+      if (state.searchQuery) {
+        const q = state.searchQuery.toLowerCase();
+        const matches = MENU_DATA.filter(
+          (item) =>
+            item.name.toLowerCase().includes(q) ||
+            item.category.toLowerCase().includes(q)
+        );
+
+        if (matches.length === 0) {
+          container.innerHTML = `
+            <div class="col-span-full text-center py-10 text-[#9a8978] bg-white/70 rounded-2xl border border-[#e6d7c5]">
+              <i data-lucide="search" class="w-8 h-8 mx-auto mb-2 opacity-60"></i>
+              <p class="font-black text-sm">找不到符合「${escapeHTML(state.searchQuery)}」的餐點</p>
+              <p class="text-xs mt-1">可以試試搜尋：鮭魚、豬排、雞腿、烏龍、便當</p>
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="col-span-full mb-1">
+            <p class="text-xs font-black text-[#806f5e]">
+              搜尋「<span class="text-[#a93628]">${escapeHTML(state.searchQuery)}</span>」找到 ${matches.length} 項餐點
+            </p>
+          </div>
+          ${matches.map(renderMenuCard).join("")}
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      // 全部模式：依分類分段呈現
+      if (state.activeCategory === "全部") {
+        let html = "";
+        CATEGORY_ORDER.forEach((category) => {
+          const items = MENU_DATA.filter((item) => item.category === category);
+          if (!items.length) return;
+          html += `
+            <div class="col-span-full mt-2 first:mt-0">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="min-w-0">
+                  <h4 class="font-black text-[#2e2824] text-sm sm:text-base">${category}</h4>
+                  <p class="text-[11px] text-[#9a8978]">${CATEGORY_DESCRIPTIONS[category] || ""}</p>
+                </div>
+                <span class="text-[11px] font-bold text-[#b9823d] shrink-0">${items.length} 品項</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                ${items.map(renderMenuCard).join("")}
+              </div>
+            </div>
+          `;
+        });
+        container.innerHTML = html;
+      } else {
+        const filtered = MENU_DATA.filter((item) => item.category === state.activeCategory);
+        container.innerHTML = `
+          <div class="col-span-full mb-1">
+            <h4 class="font-black text-[#2e2824] text-sm sm:text-base">${state.activeCategory}</h4>
+            <p class="text-[11px] text-[#9a8978]">${CATEGORY_DESCRIPTIONS[state.activeCategory] || ""}</p>
+          </div>
+          ${filtered.map(renderMenuCard).join("")}
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+
+    /* =========================================================
+       9. Meal Customization Modal
+    ========================================================= */
+
+    window.openMealModal = (menuId) => {
+      const item = MENU_DATA.find((menu) => menu.id === menuId);
+      if (!item) return;
+
+      state.modalItem = item;
+      state.modalOptions = {
+        torched: false,
+        omuriceChoice: null,
+        addons: [],
+        remark: ""
+      };
+      state.modalQty = 1;
+
+      $("meal-modal-category").textContent = item.category;
+      $("meal-modal-title").textContent = item.name;
+      $("meal-modal-base-price").textContent = `基本價格 $${money(item.price)}`;
+
+      renderMealModalBody();
+
+      $("meal-modal").classList.remove("hidden");
+      $("meal-modal").classList.add("flex");
+      document.body.style.overflow = "hidden";
+      lucide.createIcons();
+    };
+
+    function closeMealModal() {
+      $("meal-modal").classList.add("hidden");
+      $("meal-modal").classList.remove("flex");
+      document.body.style.overflow = "";
+      state.modalItem = null;
+    }
+
+    $("meal-modal-close").addEventListener("click", closeMealModal);
+    $("meal-modal").addEventListener("click", (event) => {
+      if (event.target === $("meal-modal")) closeMealModal();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        if (!$("system-modal").classList.contains("hidden")) {
+          closeSystemModal();
+        } else if (!$("meal-modal").classList.contains("hidden")) {
+          closeMealModal();
+        }
+      }
+    });
+
+    function sectionTitle(number, title, required = false) {
+      return `
+        <div class="flex items-center gap-2.5 mb-3">
+          <span class="w-6 h-6 rounded-full bg-[#2e2824] text-[#e8c78d] text-xs font-black flex items-center justify-center shrink-0">
+            ${number}
+          </span>
+          <h4 class="font-black text-[#2e2824] text-sm sm:text-base">
+            ${title}${required ? ` <span class="text-[#a93628]">*</span>` : ""}
+          </h4>
+        </div>
+      `;
+    }
+
+    function renderMealModalBody() {
+      const item = state.modalItem;
+      if (!item) return;
+
+      let html = "";
+      let stepNum = 1;
+
+      // 1. 蛋包飯主菜（必選）
+      if (item.omuriceChoices && item.omuriceChoices.length) {
+        html += `
+          <section>
+            ${sectionTitle(stepNum++, "選擇搭配主菜（必選）", true)}
+            <div class="grid grid-cols-3 gap-2">
+              ${item.omuriceChoices.map((choice) => {
+                const selected = state.modalOptions.omuriceChoice === choice;
+                return `
+                  <button
+                    type="button"
+                    onclick="selectOmuriceChoice('${choice}')"
+                    class="radio-option ${selected ? "selected" : ""} border border-[#e3d5c2] rounded-2xl px-3 py-3 flex items-center justify-between gap-2"
+                  >
+                    <span class="font-black text-sm text-[#2e2824]">${choice}</span>
+                    <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${selected ? "border-[#a93628]" : "border-[#cdbca9]"}">
+                      ${selected ? `<span class="w-2 h-2 rounded-full bg-[#a93628]"></span>` : ""}
+                    </span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        `;
+      }
+
+      // 2. 加炙燒選項
+      if (item.canTorch) {
+        const checked = state.modalOptions.torched;
+        html += `
+          <section>
+            ${sectionTitle(stepNum++, "炙燒客製（選填）")}
+            <button
+              type="button"
+              onclick="toggleModalTorch()"
+              class="check-option ${checked ? "selected" : ""} w-full border border-[#e3d5c2] rounded-2xl p-3.5 flex items-center justify-between gap-3 text-left"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 ${checked ? "border-[#a93628] bg-[#a93628] text-white" : "border-[#cdbca9] bg-white"}">
+                  ${checked ? `<i data-lucide="check" class="w-4 h-4"></i>` : ""}
+                </span>
+                <div class="min-w-0">
+                  <p class="font-black text-sm text-[#2e2824]">加炙燒</p>
+                  <p class="text-xs text-[#806f5e] mt-0.5">表面微炙增添香氣</p>
+                </div>
+              </div>
+              <strong class="text-[#a93628] text-sm whitespace-nowrap shrink-0">+$20</strong>
+            </button>
+          </section>
+        `;
+      }
+
+      // 3. 主餐加購優惠
+      if (item.canAddon) {
+        const availableAddons = ADDON_ITEMS.filter(
+          (addon) => !(item.excludeUpgradeSet && addon.isUpgradeSet)
+        );
+        html += `
+          <section>
+            ${sectionTitle(stepNum++, "主餐加購優惠（可複選）")}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${availableAddons.map((addon) => {
+                const idx = ADDON_ITEMS.findIndex((a) => a.id === addon.id);
+                const checked = state.modalOptions.addons.some((a) => a.id === addon.id);
+                return `
+                  <button
+                    type="button"
+                    onclick="toggleModalAddon(${idx})"
+                    class="check-option ${checked ? "selected" : ""} w-full border border-[#e3d5c2] rounded-2xl px-3.5 py-3 flex items-center justify-between gap-2 text-left"
+                  >
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${checked ? "border-[#a93628] bg-[#a93628] text-white" : "border-[#cdbca9] bg-white"}">
+                        ${checked ? `<i data-lucide="check" class="w-3.5 h-3.5"></i>` : ""}
+                      </span>
+                      <span class="font-bold text-sm text-[#2e2824] truncate">${escapeHTML(addon.name)}</span>
+                    </div>
+                    <strong class="text-[#a93628] text-sm whitespace-nowrap shrink-0">+$${addon.price}</strong>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        `;
+      }
+
+      // 4. 單品備註
+      html += `
+        <section>
+          ${sectionTitle(stepNum++, "特殊備註")}
+          <textarea
+            id="modal-remark"
+            rows="2"
+            placeholder="例如：飯少、不要蔥、不要芥末..."
+            class="w-full rounded-2xl border border-[#e3d5c2] bg-white px-4 py-3 text-sm text-[#2e2824] placeholder-[#b7a796] focus:border-[#a93628] resize-none"
+          >${escapeHTML(state.modalOptions.remark)}</textarea>
+          <p class="text-[11px] text-[#aa9b8a] mt-1.5">沒有特殊需求可留白。</p>
+        </section>
+      `;
+
+      $("meal-modal-body").innerHTML = html;
+
+      const remarkInput = $("modal-remark");
+      if (remarkInput) {
+        remarkInput.addEventListener("input", (e) => {
+          state.modalOptions.remark = e.target.value;
+        });
+      }
+
+      updateMealModalTotal();
+      lucide.createIcons();
+    }
+
+    window.selectOmuriceChoice = (choice) => {
+      state.modalOptions.omuriceChoice = choice;
+      renderMealModalBody();
+    };
+
+    window.toggleModalTorch = () => {
+      state.modalOptions.torched = !state.modalOptions.torched;
+      renderMealModalBody();
+    };
+
+    window.toggleModalAddon = (addonIndex) => {
+      const addon = ADDON_ITEMS[addonIndex];
+      if (!addon) return;
+      const exists = state.modalOptions.addons.some((a) => a.id === addon.id);
+      if (exists) {
+        state.modalOptions.addons = state.modalOptions.addons.filter((a) => a.id !== addon.id);
+      } else {
+        state.modalOptions.addons.push({
+          id: addon.id,
+          name: addon.name,
+          price: addon.price,
+          isUpgradeSet: Boolean(addon.isUpgradeSet)
+        });
+      }
+      renderMealModalBody();
+    };
+
+    function getModalUnitPrice() {
+      const item = state.modalItem;
+      if (!item) return 0;
+      let price = item.price;
+      if (state.modalOptions.torched) price += 20;
+      state.modalOptions.addons.forEach((a) => {
+        price += Number(a.price || 0);
+      });
+      return price;
+    }
+
+    function updateMealModalTotal() {
+      $("modal-qty").textContent = state.modalQty;
+      $("meal-modal-total").textContent = money(getModalUnitPrice() * state.modalQty);
+    }
+
+    $("modal-qty-minus").addEventListener("click", () => {
+      if (state.modalQty > 1) {
+        state.modalQty--;
+        updateMealModalTotal();
+      }
+    });
+
+    $("modal-qty-plus").addEventListener("click", () => {
+      state.modalQty++;
+      updateMealModalTotal();
+    });
+
+    $("meal-modal-add-btn").addEventListener("click", () => {
+      const item = state.modalItem;
+      if (!item) return;
+
+      if (item.omuriceChoices && !state.modalOptions.omuriceChoice) {
+        showModal("請選擇搭配主菜", "這道蛋包飯需要先選擇「豬排」、「唐揚雞」或「炸蝦」。", "warning");
+        return;
+      }
+
+      // 依原始 ADDON_ITEMS 順序整理加購陣列，方便合併相同餐點
+      const sortedAddons = [...state.modalOptions.addons].sort((a, b) => {
+        const idxA = ADDON_ITEMS.findIndex((x) => x.id === a.id);
+        const idxB = ADDON_ITEMS.findIndex((x) => x.id === b.id);
+        return idxA - idxB;
+      });
+
+      const cartItem = {
+        id: item.id,
+        cartId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        category: item.category,
+        name: item.name,
+        basePrice: item.price,
+        price: getModalUnitPrice(),
+        qty: state.modalQty,
+        options: {
+          torched: Boolean(state.modalOptions.torched),
+          omuriceChoice: state.modalOptions.omuriceChoice || null,
+          addons: sortedAddons
+        },
+        remark: state.modalOptions.remark.trim()
+      };
+
+      const newKey = getItemMergeKey(cartItem);
+      const existing = state.cart.find((c) => getItemMergeKey(c) === newKey);
+      if (existing) {
+        existing.qty += cartItem.qty;
+      } else {
+        state.cart.push(cartItem);
+      }
+
+      closeMealModal();
+      renderCart();
+    });
+
+    function getItemMergeKey(item) {
+      return JSON.stringify({
+        name: item.name,
+        category: item.category,
+        price: item.price,
+        options: item.options,
+        remark: item.remark
+      });
+    }
+
+
+    /* =========================================================
+       10. Cart Rendering
+    ========================================================= */
+
+    function getItemOptionLines(item) {
+      const options = item.options || {};
+      const lines = [];
+
+      if (options.omuriceChoice) {
+        lines.push(`主菜：${options.omuriceChoice}`);
+      }
+      if (options.torched) {
+        lines.push("加炙燒 +$20");
+      }
+      if (Array.isArray(options.addons) && options.addons.length > 0) {
+        options.addons.forEach((a) => {
+          lines.push(`加購：${a.name} +$${a.price}`);
+        });
+      }
+      return lines;
+    }
+
+    function renderCart() {
+      const container = $("cart-items-container");
+      const totalEl = $("cart-total");
+      const badge = $("cart-count-badge");
+
+      const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+
+      if (state.cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-[#aa9b8a]">
+            <i data-lucide="shopping-basket" class="w-10 h-10 mx-auto mb-3 opacity-60"></i>
+            <p class="text-sm font-bold">尚未選擇任何餐點</p>
+            <p class="text-xs mt-1">請從上方菜單開始點餐</p>
+          </div>
+        `;
+        totalEl.textContent = "0";
+        checkDeliveryThreshold(0, "cart-delivery-status", false);
+        badge.classList.add("hidden");
+        lucide.createIcons();
+        return;
+      }
+
+      badge.textContent = totalItems;
+      badge.classList.remove("hidden");
+
+      let total = 0;
+
+      container.innerHTML = state.cart.map((item) => {
+        const itemTotal = item.price * item.qty;
+        total += itemTotal;
+        const optionLines = getItemOptionLines(item);
+
+        return `
+          <div class="bg-white border border-[#e6d7c5] rounded-2xl p-3.5 sm:p-4 relative min-w-0">
+            <button
+              type="button"
+              onclick="removeFromCart('${item.cartId}')"
+              class="absolute right-2 top-2 w-8 h-8 rounded-full text-[#aa9b8a] hover:text-[#a93628] hover:bg-[#fff0ec] flex items-center justify-center transition-colors"
+              title="移除餐點"
+            >
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <div class="pr-8 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="inline-block text-[10px] font-black text-[#b9823d] bg-[#faf3eb] px-2 py-0.5 rounded-md mb-1">
+                    ${escapeHTML(item.category)}
+                  </span>
+                  <h5 class="font-black text-[#2e2824] break-words">
+                    ${escapeHTML(item.name)}
+                  </h5>
+                  <p class="text-xs text-[#9c682e] font-bold mt-0.5">
+                    單價 $${money(item.price)}
+                  </p>
+                </div>
+
+                <strong class="text-[#a93628] whitespace-nowrap shrink-0">
+                  $${money(itemTotal)}
+                </strong>
+              </div>
+
+              ${
+                optionLines.length
+                  ? `
+                    <div class="mt-2.5 flex flex-wrap gap-1.5">
+                      ${optionLines.map((line) => `
+                        <span class="text-xs text-[#65584b] bg-[#faf3eb] rounded-lg px-2.5 py-1">
+                          ${escapeHTML(line)}
+                        </span>
+                      `).join("")}
+                    </div>
+                  `
+                  : ""
+              }
+
+              <input
+                type="text"
+                value="${escapeHTML(item.remark || "")}"
+                placeholder="備註，例如：飯少、不要蔥"
+                onchange="updateCartRemark('${item.cartId}', this.value)"
+                class="w-full mt-3 px-3 py-2 rounded-xl border border-[#e6d7c5] bg-[#fffdf9] text-sm text-[#514538] placeholder-[#b7a796] focus:border-[#a93628]"
+              />
+            </div>
+
+            <div class="mt-3.5 flex items-center justify-between">
+              <span class="text-xs text-[#806f5e] font-bold">數量</span>
+
+              <div class="flex items-center gap-2 bg-[#f7eee4] border border-[#e3d5c2] rounded-xl p-1">
+                <button
+                  type="button"
+                  onclick="updateCartQty('${item.cartId}', -1)"
+                  class="w-8 h-8 rounded-lg bg-white text-[#806f5e] hover:text-[#a93628] flex items-center justify-center"
+                >
+                  <i data-lucide="minus" class="w-4 h-4"></i>
+                </button>
+
+                <span class="w-7 text-center font-black text-[#2e2824]">${item.qty}</span>
+
+                <button
+                  type="button"
+                  onclick="updateCartQty('${item.cartId}', 1)"
+                  class="w-8 h-8 rounded-lg bg-[#2e2824] text-[#e8c78d] hover:bg-[#433933] flex items-center justify-center"
+                >
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      totalEl.textContent = money(total);
+      checkDeliveryThreshold(total, "cart-delivery-status", false);
+      lucide.createIcons();
+    }
+
+    window.updateCartQty = (cartId, delta) => {
+      const item = state.cart.find((i) => i.cartId === cartId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty < 1) {
+        state.cart = state.cart.filter((i) => i.cartId !== cartId);
+      }
+      renderCart();
+    };
+
+    window.removeFromCart = (cartId) => {
+      state.cart = state.cart.filter((i) => i.cartId !== cartId);
+      renderCart();
+    };
+
+    window.updateCartRemark = (cartId, value) => {
+      const item = state.cart.find((i) => i.cartId === cartId);
+      if (item) item.remark = value.trim();
+    };
+
+    function checkDeliveryThreshold(total, elementId, isGlobal = false) {
+      const element = $(elementId);
+      const diff = STORE_CONFIG.deliveryThreshold - total;
+
+      if (diff > 0) {
+        if (isGlobal) {
+          element.className = "mt-3 rounded-2xl p-3 text-sm font-bold text-center bg-[#fff0ec] border border-[#f1c4bc] text-[#9b2f23]";
+          element.innerHTML = `目前全團總額 $${money(total)}，距離外送門檻還差 <strong>$${money(diff)}</strong>`;
+        } else {
+          element.className = "mt-1 text-xs font-bold text-[#a93628]";
+          element.textContent = `距離外送門檻還差 $${money(diff)}`;
+        }
+      } else {
+        if (isGlobal) {
+          element.className = "mt-3 rounded-2xl p-3 text-sm font-bold text-center bg-[#edf7f1] border border-[#b8ddc7] text-[#2f7d59]";
+          element.innerHTML = `✓ 全團已達 $${money(STORE_CONFIG.deliveryThreshold)} 外送門檻`;
+        } else {
+          element.className = "mt-1 text-xs font-bold text-[#2f7d59]";
+          element.textContent = `✓ 已達 $${money(STORE_CONFIG.deliveryThreshold)} 外送門檻`;
+        }
+      }
+    }
+
+
+    /* =========================================================
+       11. Firebase Auth & Realtime Orders Listener
+    ========================================================= */
+
+    signInAnonymously(auth).catch((error) => {
+      console.error("匿名登入失敗：", error);
+      setConnectionStatus("error", "登入失敗");
+      showModal(
+        "登入連線失敗",
+        "目前無法建立訂餐連線，請檢查網路或重新整理頁面後再試。",
+        "error"
+      );
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      state.user = user;
+      if (!user) {
+        setConnectionStatus("error", "未連線");
+        return;
+      }
+
+      onSnapshot(
+        getOrdersRef(),
+        (snapshot) => {
+          setConnectionStatus("connected", "已連線");
+
+          const orders = snapshot.docs.map((docSnap) =>
+            normalizeOrder(docSnap.id, docSnap.data())
+          );
+
+          // 依原始下單時間由早到晚排序
+          orders.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+
+          state.orders = orders;
+          renderOrdersList();
+        },
+        (error) => {
+          console.error("讀取訂單失敗：", error);
+          setConnectionStatus("error", "權限/連線錯誤");
+        }
+      );
+    });
+
+
+    /* =========================================================
+       12. Render Orders List (含時間戳記與逾時標示)
+    ========================================================= */
+
+    function renderOrdersList() {
+      const container = $("orders-container");
+      const count = state.orders.length;
+
+      $("orders-count").textContent = count;
+
+      const mobileBadge = $("mobile-badge");
+      if (count > 0) {
+        mobileBadge.textContent = count;
+        mobileBadge.classList.remove("hidden");
+      } else {
+        mobileBadge.classList.add("hidden");
+      }
+
+      const grandTotal = state.orders.reduce(
+        (sum, order) => sum + Number(order.total || 0),
+        0
+      );
+
+      $("orders-grand-total").textContent = money(grandTotal);
+      checkDeliveryThreshold(grandTotal, "global-delivery-status", true);
+
+      if (count === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-[#aa9b8a]">
+            <div class="w-14 h-14 rounded-2xl bg-[#f7eee4] flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="clipboard-list" class="w-7 h-7"></i>
+            </div>
+            <p class="font-black text-sm">尚未有任何訂單</p>
+            <p class="text-xs mt-1">第一位點餐的人還沒出現</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = state.orders.map((order) => {
+        const createdTimeText = formatTimeHHMM(order.createdAtMs);
+        const updatedTimeText = order.updatedAtMs ? formatTimeHHMM(order.updatedAtMs) : "";
+        const late = isTimePastCutoff(order.createdAtMs);
+        const isEditingThis = state.editingDocId === order.docId;
+
+        return `
+          <article class="bg-white border ${isEditingThis ? "border-[#b9823d] ring-2 ring-[#b9823d]/25" : "border-[#e6d7c5]"} rounded-2xl overflow-hidden min-w-0">
+
+            <div class="p-3.5 sm:p-4 flex items-center justify-between gap-2 border-b border-[#eadbca] bg-[#fffdf9]">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-[#2e2824] text-[#e8c78d] flex items-center justify-center shrink-0">
+                  <i data-lucide="user-round" class="w-4 h-4"></i>
+                </span>
+
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h4 class="font-black text-[#2e2824] truncate max-w-[140px] sm:max-w-[180px]">
+                      ${escapeHTML(order.userName)}
+                    </h4>
+                    ${
+                      late
+                        ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-[#fff0ec] text-[#a93628] border border-[#f2c5bd]">逾時</span>`
+                        : ""
+                    }
+                    ${
+                      order.isLegacy
+                        ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#f4efe8] text-[#8d7d6d]">舊版</span>`
+                        : ""
+                    }
+                  </div>
+
+                  <div class="flex items-center gap-1.5 text-[11px] text-[#9a8978] mt-0.5 flex-wrap">
+                    ${
+                      createdTimeText
+                        ? `<span class="inline-flex items-center gap-1 font-mono"><i data-lucide="clock-3" class="w-3 h-3"></i>${createdTimeText}</span>`
+                        : ""
+                    }
+                    ${
+                      updatedTimeText
+                        ? `<span class="text-[#b9823d] font-bold">(已修改 ${updatedTimeText})</span>`
+                        : ""
+                    }
+                    ${
+                      order.location
+                        ? `<span>・${escapeHTML(order.location)}</span>`
+                        : ""
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onclick="editOrder('${order.docId}')"
+                  class="w-9 h-9 rounded-xl bg-[#f7eee4] text-[#9c682e] hover:bg-[#efe0ca] flex items-center justify-center transition-colors"
+                  title="修改訂單"
+                >
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="deleteOrder('${order.docId}')"
+                  class="w-9 h-9 rounded-xl bg-[#fff0ec] text-[#a93628] hover:bg-[#ffe0d9] flex items-center justify-center transition-colors"
+                  title="刪除訂單"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="p-3.5 sm:p-4 space-y-2.5">
+              ${order.items.map((item) => {
+                const optionLines = getItemOptionLines(item);
+                return `
+                  <div class="flex gap-2.5 min-w-0">
+                    <div class="w-1 rounded-full bg-gradient-to-b from-[#a93628] to-[#e8c78d] shrink-0"></div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <p class="font-black text-sm text-[#2e2824] break-words">
+                            ${escapeHTML(item.name)}
+                            <span class="text-[#a93628] ml-1">×${item.qty}</span>
+                          </p>
+                          ${
+                            optionLines.length
+                              ? `
+                                <div class="mt-1 space-y-0.5">
+                                  ${optionLines.map((line) => `
+                                    <p class="text-[11px] text-[#806f5e] break-words">・${escapeHTML(line)}</p>
+                                  `).join("")}
+                                </div>
+                              `
+                              : ""
+                          }
+                          ${
+                            item.remark
+                              ? `
+                                <p class="mt-1.5 inline-block text-[11px] bg-[#fff7d6] text-[#8a641f] px-2 py-0.5 rounded-lg break-words">
+                                  備註：${escapeHTML(item.remark)}
+                                </p>
+                              `
+                              : ""
+                          }
+                        </div>
+                        <strong class="text-sm text-[#a93628] whitespace-nowrap shrink-0">
+                          $${money(item.price * item.qty)}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+
+              ${
+                order.orderNote
+                  ? `
+                    <div class="pt-1">
+                      <p class="inline-block text-xs bg-[#fff7d6] text-[#8a641f] px-2.5 py-1 rounded-lg font-bold break-words">
+                        整單備註：${escapeHTML(order.orderNote)}
+                      </p>
+                    </div>
+                  `
+                  : ""
+              }
+            </div>
+
+            <div class="px-4 py-2.5 bg-[#f7eee4] border-t border-[#eadbca] flex items-center justify-between">
+              <span class="text-xs font-black text-[#806f5e]">本人訂單小計</span>
+              <strong class="text-lg sm:text-xl text-[#a93628] font-black">$${money(order.total)}</strong>
+            </div>
+
+          </article>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+
+    /* =========================================================
+       13. Submit / Edit / Delete / Clear Orders
+    ========================================================= */
+
+    $("submit-order-btn").addEventListener("click", () => {
+      const userName = $("user-name-input").value.trim();
+
+      if (!userName) {
+        showModal("忘記填姓名了", "請輸入點餐者姓名，這樣才能知道餐點是誰的。", "warning");
+        return;
+      }
+
+      if (state.cart.length === 0) {
+        showModal("購物車是空的", "請至少選擇一項餐點後再送出。", "warning");
+        return;
+      }
+
+      if (!state.user) {
+        showModal("連線尚未完成", "目前正在建立訂餐連線，請稍候幾秒後再送出。", "warning");
+        return;
+      }
+
+      const executeSubmit = async () => {
+        const btn = $("submit-order-btn");
+        const textEl = $("submit-btn-text");
+        const iconEl = $("submit-btn-icon");
+        const originalText = textEl.textContent;
+        const originalIcon = iconEl.getAttribute("data-lucide");
 
         try {
-            if (editingDocId) {
-                await updateDoc(doc(db, COLLECTION_PATH, editingDocId), newOrderData);
-                showToast("訂單修改成功！");
-            } else {
-                await addDoc(collection(db, COLLECTION_PATH), newOrderData);
-                showToast("訂單已送出！");
-            }
-            cancelEditMode(); 
-            currentCart = [];
-            updateCartDisplay();
-            document.getElementById("userName").value = ""; 
-            document.getElementById("orderNote").value = ""; 
-        } catch (e) {
-            console.error(e);
-            showToast("傳送失敗：" + e.message);
+          btn.disabled = true;
+          btn.classList.add("opacity-70", "cursor-wait");
+          textEl.textContent = "訂單處理中...";
+          iconEl.setAttribute("data-lucide", "loader-circle");
+          lucide.createIcons();
+
+          const total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+          const cleanItems = state.cart.map((item) => ({
+            id: item.id,
+            cartId: item.cartId,
+            category: item.category,
+            name: item.name,
+            basePrice: item.basePrice,
+            price: item.price,
+            qty: item.qty,
+            options: {
+              torched: Boolean(item.options?.torched),
+              omuriceChoice: item.options?.omuriceChoice || null,
+              addons: Array.isArray(item.options?.addons) ? item.options.addons : []
+            },
+            remark: item.remark || ""
+          }));
+
+          const ordersRef = getOrdersRef();
+
+          if (state.editingDocId) {
+            // 修改訂單：保留原始下單時間 createdAtMs，僅更新 updatedAtMs
+            await updateDoc(doc(ordersRef, state.editingDocId), {
+              userName,
+              location: state.selectedLocation,
+              items: cleanItems,
+              total,
+              orderNote: "",
+              note: "",
+              createdAtMs: state.editingOriginalCreatedAtMs || Date.now(),
+              updatedAt: serverTimestamp(),
+              updatedAtMs: Date.now(),
+              userId: state.user.uid
+            });
+
+            showModal("訂單修改成功", "您的訂單已經更新完成。", "success");
+          } else {
+            const nowMs = Date.now();
+            await addDoc(ordersRef, {
+              userName,
+              location: state.selectedLocation,
+              items: cleanItems,
+              total,
+              orderNote: "",
+              createdAt: serverTimestamp(),
+              createdAtMs: nowMs,
+              updatedAtMs: null,
+              userId: state.user.uid
+            });
+
+            showModal("訂餐成功", "您的餐點已成功送出！", "success");
+          }
+
+          $("user-name-input").value = "";
+          state.cart = [];
+          cancelEditMode();
+          renderCart();
+
+          if (window.innerWidth < 1280) {
+            switchTab("list");
+          }
+        } catch (error) {
+          console.error("寫入訂單失敗：", error);
+          showModal("訂單送出失敗", "無法寫入資料庫，請檢查網路後再試一次。", "error");
         } finally {
-            submitBtn.disabled = false;
+          btn.disabled = false;
+          btn.classList.remove("opacity-70", "cursor-wait");
+          textEl.textContent = originalText;
+          iconEl.setAttribute("data-lucide", originalIcon);
+          lucide.createIcons();
         }
-    }
+      };
 
-    // --- AI 助手 ---
-    window.toggleAIChat = function() {
-        const window = document.getElementById("aiChatWindow");
-        window.classList.toggle("open");
-        if (window.classList.contains("open")) {
-            setTimeout(() => document.getElementById("aiInput").focus(), 300);
-        }
-    }
+      if (state.isPastCutoff) {
+        const cutoffStr = `${String(STORE_CONFIG.cutoffHour).padStart(2, "0")}:${String(STORE_CONFIG.cutoffMinute).padStart(2, "0")}`;
+        showModal(
+          "已超過訂購截止時間",
+          `目前已超過 ${cutoffStr} 截止時間。\n送出後請與訂餐發起人再次確認，避免漏訂餐點。`,
+          "confirm",
+          executeSubmit
+        );
+      } else {
+        executeSubmit();
+      }
+    });
 
-    window.handleAIKeyPress = function(e) {
-        if (e.key === 'Enter') sendAIMessage();
-    }
+    window.editOrder = (docId) => {
+      const order = state.orders.find((o) => o.docId === docId);
+      if (!order) return;
 
-    window.sendAIMessage = function() {
-        const input = document.getElementById("aiInput");
-        const msg = input.value.trim();
-        if (!msg) return;
+      $("user-name-input").value = order.userName || "";
 
-        addChatMessage(msg, 'user');
-        input.value = "";
+      if (order.location && STORES[order.location]) {
+        state.selectedLocation = order.location;
+        updateStoreUI();
+      }
 
-        const response = simulateAIResponse(msg);
-        setTimeout(() => {
-            const aiMsgDiv = addChatMessage("", 'ai');
-            typeWriter(aiMsgDiv, response, 0);
-        }, 500);
-    }
+      state.cart = JSON.parse(JSON.stringify(order.items || [])).map((item) => ({
+        ...item,
+        cartId: item.cartId || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        options: {
+          torched: Boolean(item.options?.torched),
+          omuriceChoice: item.options?.omuriceChoice || null,
+          addons: Array.isArray(item.options?.addons) ? item.options.addons : []
+        },
+        remark: item.remark || ""
+      }));
 
-    function addChatMessage(text, type) {
-        const container = document.getElementById("aiMessages");
-        const div = document.createElement("div");
-        div.className = `message msg-${type}`;
-        div.innerHTML = text;
-        container.appendChild(div);
-        container.scrollTop = container.scrollHeight;
-        return div;
-    }
+      // 若是舊版訂單帶有整單備註，帶入第一筆餐點備註方便編輯
+      if (order.orderNote && state.cart.length > 0 && !state.cart[0].remark) {
+        state.cart[0].remark = order.orderNote;
+      }
 
-    function typeWriter(element, html, index) {
-        element.innerHTML = html;
-        element.style.opacity = 0;
-        let op = 0.1;
-        let timer = setInterval(function () {
-            if (op >= 1){ clearInterval(timer); }
-            element.style.opacity = op;
-            element.style.filter = 'alpha(opacity=' + op * 100 + ")";
-            op += op * 0.1;
-        }, 10);
-    }
+      state.editingDocId = order.docId;
+      state.editingOriginalCreatedAtMs = order.createdAtMs || Date.now();
 
-    function simulateAIResponse(query) {
-        let response = "";
-        let budget = query.match(/\d+/);
-        budget = budget ? parseInt(budget[0]) : null;
+      $("form-title").innerHTML = `
+        <span class="w-9 h-9 rounded-xl bg-[#fff1d7] text-[#b9823d] flex items-center justify-center shrink-0">
+          <i data-lucide="pencil-line" class="w-5 h-5"></i>
+        </span>
+        <span class="truncate">正在修改訂單</span>
+      `;
+      $("submit-btn-text").textContent = "確認更新這筆訂單";
+      $("submit-btn-icon").setAttribute("data-lucide", "refresh-cw");
+      $("cancel-edit-btn").classList.remove("hidden");
+      $("submit-order-btn").classList.remove("crimson-gradient");
+      $("submit-order-btn").classList.add("gold-gradient");
 
-        const keywords = ["魚", "豬排", "雞", "牛", "蝦", "定食", "便當", "丼", "麵", "辣", "炸"];
-        let allItems = [];
-        for (let cat in menuData) {
-            menuData[cat].forEach(item => allItems.push({...item, cat: cat}));
-        }
+      renderCart();
+      renderOrdersList();
+      lucide.createIcons();
 
-        if (budget) {
-            let matchedItems = allItems.filter(i => i.price <= budget);
-            matchedItems.sort((a,b) => b.price - a.price);
-            
-            if (matchedItems.length > 0) {
-                 response += `收到！預算 <span class="highlight-text">$${budget}</span> 元，我有以下推薦：<br><br>`;
-                 let top3 = matchedItems.slice(0, 3);
-                 top3.forEach(item => {
-                     response += `<div class="ai-rec-item"><span>${item.name}</span> <span>$${item.price}</span></div>`;
-                 });
-                 // Combo logic...
-                 for (let i=0; i<matchedItems.length; i++) {
-                     let main = matchedItems[i];
-                     if (main.price < budget - 30) {
-                         let sideBudget = budget - main.price;
-                         let sides = allItems.filter(s => s.price <= sideBudget && (s.cat.includes("小菜") || s.cat.includes("湯") || s.cat.includes("炸物")));
-                         if (sides.length > 0) {
-                             let side = sides[Math.floor(Math.random() * sides.length)];
-                             response += `<br>✨ <strong>超值組合推薦：</strong><br>`;
-                             response += `<div class="ai-rec-item"><span>${main.name}</span> <span>$${main.price}</span></div>`;
-                             response += `<div class="ai-rec-item"><span>+ ${side.name}</span> <span>$${side.price}</span></div>`;
-                             response += `<div class="ai-rec-total">總計: $${main.price + side.price}</div>`;
-                             break;
-                         }
-                     }
-                 }
-                 return response;
-            } else {
-                return "這個預算可能有點緊繃...要不要再加一點點？最低的白飯是 15 元 😂";
-            }
-        } 
-        
-        let hit = false;
-        keywords.forEach(k => {
-            if (query.includes(k)) {
-                hit = true;
-                let filtered = allItems.filter(i => i.name.includes(k));
-                if(filtered.length > 0) {
-                    response += `提到「<span class="highlight-text">${k}</span>」，我們有這些好選擇：<br><br>`;
-                    filtered.sort(() => 0.5 - Math.random());
-                    filtered.slice(0, 3).forEach(item => {
-                        response += `<div class="ai-rec-item"><span>${item.name}</span> <span>$${item.price}</span></div>`;
-                    });
-                }
-            }
-        });
-
-        if (hit) return response;
-
-        const randomRecs = [
-            "不知道吃什麼嗎？<b>「日式黃金豬排定食」</b>是我們的人氣王喔！",
-            "想吃點清爽的嗎？<b>「挪威薄鹽鯖魚便當」</b>非常受歡迎！",
-            "今天犒賞自己一下，來份<b>「豪華盛合刺身丼」</b>如何？",
-            "如果趕時間，<b>「各種日式便當」</b>系列都是現做又快速的選擇！"
-        ];
-        return randomRecs[Math.floor(Math.random() * randomRecs.length)];
-    }
-
-    // --- 編輯 ---
-    window.editOrder = function(id) {
-        const order = allOrders.find(o => o.id === id);
-        if (!order) return;
-        
-        document.getElementById("userName").value = order.name;
-        document.getElementById("orderNote").value = order.note || ""; // 載入備註
-        document.getElementById("locationSelect").value = order.location;
-        if (order.rawItems && Array.isArray(order.rawItems)) {
-            currentCart = JSON.parse(JSON.stringify(order.rawItems));
-        } else {
-            currentCart = [];
-        }
-        updateCartDisplay();
-        
-        editingOrderId = id;        
-        editingDocId = order.docId; 
-        
-        const submitBtn = document.getElementById("submitBtn");
-        submitBtn.innerHTML = '<i class="fas fa-check-circle"></i> 確認修改';
-        submitBtn.classList.add("is-editing");
-        document.getElementById("cancelEditBtn").style.display = "block";
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        
-        renderOrderList();
-        showToast("已載入訂單，請修改後送出");
-    }
-
-    window.cancelEditMode = function() {
-        editingOrderId = null;
-        editingDocId = null;
-        document.getElementById("userName").value = "";
-        document.getElementById("orderNote").value = "";
-        currentCart = [];
-        updateCartDisplay();
-        const submitBtn = document.getElementById("submitBtn");
-        submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> 送出訂單';
-        submitBtn.classList.remove("is-editing");
-        document.getElementById("cancelEditBtn").style.display = "none";
-        renderOrderList();
-    }
-
-    // --- 渲染列表 ---
-    window.renderOrderList = function() {
-        const container = document.getElementById("orderListDisplay");
-        container.innerHTML = "";
-        let globalSum = 0;
-
-        if (allOrders.length === 0) {
-            container.innerHTML = `
-                <div style="text-align:center; color:#ccc; margin-top:50px;">
-                    <i class="fas fa-inbox" style="font-size:3rem; margin-bottom:10px;"></i><br>
-                    目前無訂單
-                </div>`;
-            document.getElementById("globalTotal").innerText = "0";
-            return;
-        }
-
-        allOrders.forEach((order) => {
-            globalSum += order.price;
-            const div = document.createElement("div");
-            div.className = `order-card ${editingOrderId === order.id ? 'editing' : ''}`;
-            
-            // 處理備註顯示 (如果有)
-            const noteHtml = order.note ? `<div class="order-note-display"><i class="fas fa-sticky-note"></i> ${order.note}</div>` : '';
-
-            div.innerHTML = `
-                <div class="card-actions">
-                    <button class="btn-icon btn-edit-single" onclick="editOrder(${order.id})" title="修改訂單">
-                        <i class="fas fa-edit"></i>
-                    </button>
-                    <button class="btn-icon btn-delete-single" onclick="deleteOrder(${order.id})" title="刪除此單">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-                <div class="order-header">
-                    <span><i class="fas fa-user"></i> ${order.name} <span style="font-size:0.8em; color:#999; font-weight:normal;">(${order.location})</span></span>
-                </div>
-                <div class="order-items">${order.items}</div>
-                ${noteHtml}
-                <div class="order-total">
-                    $${order.price}
-                </div>
-            `;
-            container.appendChild(div);
-        });
-        document.getElementById("globalTotal").innerText = globalSum;
-    }
-
-    // --- 刪除與清空 ---
-    window.deleteOrder = function(id) {
-        if (editingOrderId === id) cancelEditMode();
-        showConfirm("確定刪除這筆訂單嗎？", async function() {
-            const order = allOrders.find(o => o.id === id);
-            if (order && order.docId) {
-                try {
-                    await deleteDoc(doc(db, COLLECTION_PATH, order.docId));
-                } catch (e) {
-                    showToast("刪除失敗");
-                }
-            }
-        });
+      if (window.innerWidth < 1280) {
+        switchTab("order");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    window.clearAllOrders = function() {
-        if (allOrders.length === 0) return;
-        showConfirm("確定要「結束今天訂購」並清空所有資料嗎？", async function() {
-            try {
-                const promises = allOrders.map(o => deleteDoc(doc(db, COLLECTION_PATH, o.docId)));
-                await Promise.all(promises);
-                editingOrderId = null;
-                editingDocId = null;
-                cancelEditMode();
-                showToast("已清空所有訂單");
-            } catch (e) {
-                showToast("部分訂單刪除失敗");
+    function cancelEditMode() {
+      state.editingDocId = null;
+      state.editingOriginalCreatedAtMs = null;
+
+      $("form-title").innerHTML = `
+        <span class="w-9 h-9 rounded-xl bg-[#fff0ec] text-[#a93628] flex items-center justify-center shrink-0">
+          <i data-lucide="utensils-crossed" class="w-5 h-5"></i>
+        </span>
+        <span class="truncate">我要點餐</span>
+      `;
+      $("submit-btn-text").textContent = "確認送出訂單";
+      $("submit-btn-icon").setAttribute("data-lucide", "circle-check-big");
+      $("cancel-edit-btn").classList.add("hidden");
+      $("submit-order-btn").classList.remove("gold-gradient");
+      $("submit-order-btn").classList.add("crimson-gradient");
+
+      renderOrdersList();
+      lucide.createIcons();
+    }
+
+    $("cancel-edit-btn").addEventListener("click", () => {
+      $("user-name-input").value = "";
+      state.cart = [];
+      cancelEditMode();
+      renderCart();
+    });
+
+    window.deleteOrder = (docId) => {
+      showModal(
+        "確定刪除這筆訂單？",
+        "刪除後無法復原，確定要取消這筆訂單嗎？",
+        "confirm",
+        async () => {
+          if (state.editingDocId === docId) {
+            $("user-name-input").value = "";
+            state.cart = [];
+            cancelEditMode();
+            renderCart();
+          }
+          await deleteDoc(doc(getOrdersRef(), docId));
+          showModal("訂單已刪除", "這筆訂單已從訂購總表移除。", "success");
+        }
+      );
+    };
+
+    $("clear-all-btn").addEventListener("click", () => {
+      if (state.orders.length === 0) {
+        showModal("目前沒有訂單", "現在沒有任何訂購資料可以清除。", "warning");
+        return;
+      }
+
+      showModal(
+        "危險操作：清除全部訂單",
+        "確定要刪除目前所有人的訂單嗎？此動作無法復原，建議先複製 LINE 訂餐明細。",
+        "confirm",
+        async () => {
+          const snapshotOrders = [...state.orders];
+          await Promise.all(
+            snapshotOrders.map((order) => deleteDoc(doc(getOrdersRef(), order.docId)))
+          );
+          $("user-name-input").value = "";
+          state.cart = [];
+          cancelEditMode();
+          renderCart();
+          showModal("全部訂單已清除", "新的訂餐輪次可以重新開始。", "success");
+        }
+      );
+    });
+
+
+    /* =========================================================
+       14. Copy LINE Order Details (含時間戳記 + 電話點餐用分類總計)
+    ========================================================= */
+
+    function getLineItemDescription(item) {
+      const optionLines = getItemOptionLines(item);
+      let text = `${item.name}×${item.qty}`;
+      if (optionLines.length) {
+        text += `（${optionLines.join("／")}）`;
+      }
+      if (item.remark) {
+        text += `【備註：${item.remark}】`;
+      }
+      return text;
+    }
+
+    function getSummaryMainItemLabel(item) {
+      const options = item.options || {};
+      const tags = [];
+
+      if (options.omuriceChoice) tags.push(options.omuriceChoice);
+      if (options.torched) tags.push("加炙燒");
+
+      // 升級定食屬於主餐本身規格，直接標在主餐旁，方便電話告知店家哪一份要升級
+      const hasUpgradeSet =
+        Array.isArray(options.addons) &&
+        options.addons.some((a) => a.isUpgradeSet || a.name === "升級定食加價購");
+      if (hasUpgradeSet) tags.push("升級定食");
+
+      let label = item.name;
+      if (tags.length) label += `（${tags.join("／")}）`;
+      if (item.remark) label += `【備註：${item.remark}】`;
+      return label;
+    }
+
+    $("copy-orders-btn").addEventListener("click", async () => {
+      if (state.orders.length === 0) {
+        showModal("目前沒有訂單", "還沒有任何訂單可以複製。", "warning");
+        return;
+      }
+
+      const store = STORES[state.selectedLocation] || STORES["民族店"];
+      const dateStr = new Date().toLocaleDateString("zh-TW", {
+        month: "2-digit",
+        day: "2-digit"
+      });
+
+      let text =
+        `🍱【${STORE_CONFIG.storeName}・${store.name}】訂餐明細（${dateStr}）\n` +
+        `📞 ${store.phone}\n` +
+        `========================\n\n`;
+
+      let grandTotal = 0;
+      let totalPortions = 0;
+
+      // categoryMap: { [categoryName]: { [itemLabel]: qty } }
+      const categoryMap = {};
+
+      function addCategoryCount(category, label, qty) {
+        const cat = category || "其他品項";
+        if (!categoryMap[cat]) categoryMap[cat] = {};
+        categoryMap[cat][label] = (categoryMap[cat][label] || 0) + qty;
+        totalPortions += qty;
+      }
+
+      state.orders.forEach((order) => {
+        const timeStr = formatTimeHHMM(order.createdAtMs);
+        const lateTag = isTimePastCutoff(order.createdAtMs) ? "，逾時" : "";
+        const timeLabel = timeStr ? ` (${timeStr}${lateTag})` : "";
+
+        text += `👤 ${order.userName}${timeLabel}\n`;
+
+        order.items.forEach((item) => {
+          const lineDesc = getLineItemDescription(item);
+          text += `・${lineDesc} = $${money(item.price * item.qty)}\n`;
+
+          // 歸類主餐至對應分類
+          const mainLabel = getSummaryMainItemLabel(item);
+          addCategoryCount(item.category, mainLabel, item.qty);
+
+          // 其餘獨立加購品項（咖哩醬、唐揚豆腐、唐揚雞、黃金豬排）歸類至「加購優惠」方便電話點單
+          const addons = item.options?.addons || [];
+          addons.forEach((addon) => {
+            if (!(addon.isUpgradeSet || addon.name === "升級定食加價購")) {
+              addCategoryCount("加購優惠", addon.name, item.qty);
             }
+          });
         });
-    }
 
-    window.copyOrders = function() {
-        if (allOrders.length === 0) { showToast("目前沒有訂單"); return; }
-        let text = `【高田食堂訂購單】\n日期：${new Date().toLocaleDateString()}\n------------------\n`;
-        let total = 0;
-        allOrders.forEach(o => {
-            const noteText = o.note ? ` (備註: ${o.note})` : '';
-            text += `${o.name}：${o.items}${noteText} ($${o.price})\n`;
-            total += o.price;
+        if (order.orderNote) {
+          text += `  ※整單備註：${order.orderNote}\n`;
+        }
+
+        text += `小計：$${money(order.total)}\n\n`;
+        grandTotal += Number(order.total || 0);
+      });
+
+      text += `========================\n`;
+      text += `📝 分類品項總計（電話訂餐用）\n`;
+
+      const orderedCategories = [
+        ...CATEGORY_ORDER,
+        ...Object.keys(categoryMap).filter((c) => !CATEGORY_ORDER.includes(c))
+      ];
+
+      orderedCategories.forEach((category) => {
+        const itemsObj = categoryMap[category];
+        if (!itemsObj) return;
+
+        const entries = Object.entries(itemsObj).sort((a, b) =>
+          a[0].localeCompare(b[0], "zh-Hant")
+        );
+        const catTotalQty = entries.reduce((sum, [, qty]) => sum + qty, 0);
+
+        text += `\n【${category}】（共 ${catTotalQty} 份）\n`;
+        entries.forEach(([label, qty]) => {
+          text += `▫️ ${label}：${qty}份\n`;
         });
-        text += `------------------\n總金額：$${total}`;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => { showToast("訂單內容已複製！"); }).catch(err => { fallbackCopy(text); });
-        } else { fallbackCopy(text); }
+      });
+
+      text += `\n------------------------\n`;
+      text += `📦 總計：${totalPortions} 份（${state.orders.length} 人）\n`;
+      text += `💰 總金額：$${money(grandTotal)}\n`;
+
+      if (grandTotal >= STORE_CONFIG.deliveryThreshold) {
+        text += `✅ 已達 $${money(STORE_CONFIG.deliveryThreshold)} 外送門檻\n`;
+      } else {
+        text += `⚠️ 未達外送門檻，還差 $${money(STORE_CONFIG.deliveryThreshold - grandTotal)}\n`;
+      }
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.top = "0";
+          textarea.style.left = "-9999px";
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+          textarea.setSelectionRange(0, text.length);
+          document.execCommand("copy");
+          textarea.remove();
+        }
+
+        showModal(
+          "複製成功",
+          "已複製完整訂餐明細（含下單時間與分類總計），可直接貼到 LINE 群組或照單電話訂餐。",
+          "success"
+        );
+      } catch (error) {
+        console.error("複製失敗：", error);
+        showModal(
+          "複製失敗",
+          "目前瀏覽器限制自動複製，請改用系統內建瀏覽器（Safari／Chrome）再試一次。",
+          "error"
+        );
+      }
+    });
+
+
+    /* =========================================================
+       15. Mobile Bottom Tabs
+    ========================================================= */
+
+    const navOrderBtn = $("nav-order-btn");
+    const navListBtn = $("nav-list-btn");
+    const orderSection = $("tab-order-section");
+    const listSection = $("tab-list-section");
+
+    function switchTab(tab) {
+      if (window.innerWidth >= 1280) return;
+
+      if (tab === "order") {
+        orderSection.classList.remove("hidden");
+        listSection.classList.add("hidden");
+        navOrderBtn.className = "py-3 flex flex-col items-center justify-center gap-1 text-[#a93628] border-t-2 border-[#a93628] bg-[#fff5f2] transition-colors";
+        navListBtn.className = "relative py-3 flex flex-col items-center justify-center gap-1 text-[#8b7763] border-t-2 border-transparent transition-colors";
+      } else {
+        listSection.classList.remove("hidden");
+        orderSection.classList.add("hidden");
+        navListBtn.className = "relative py-3 flex flex-col items-center justify-center gap-1 text-[#a93628] border-t-2 border-[#a93628] bg-[#fff5f2] transition-colors";
+        navOrderBtn.className = "py-3 flex flex-col items-center justify-center gap-1 text-[#8b7763] border-t-2 border-transparent transition-colors";
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    window.fallbackCopy = function(text) {
-        const textArea = document.createElement("textarea");
-        textArea.value = text;
-        textArea.style.position = "fixed"; textArea.style.opacity = "0";
-        document.body.appendChild(textArea); textArea.focus(); textArea.select();
-        try { document.execCommand('copy'); showToast("訂單內容已複製！"); } catch (err) { showToast("複製失敗"); }
-        document.body.removeChild(textArea);
+    navOrderBtn.addEventListener("click", () => switchTab("order"));
+    navListBtn.addEventListener("click", () => switchTab("list"));
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth >= 1280) {
+        orderSection.classList.remove("hidden");
+        listSection.classList.remove("hidden");
+      }
+    });
+
+
+    /* =========================================================
+       16. Live Clock & Date
+    ========================================================= */
+
+    function updateTime() {
+      const now = new Date();
+      $("current-time").textContent = now.toLocaleTimeString("zh-TW", { hour12: false });
+
+      const currentMinutes = now.getHours() * 60 + now.getMinutes();
+      const cutoffMinutes = STORE_CONFIG.cutoffHour * 60 + STORE_CONFIG.cutoffMinute;
+      state.isPastCutoff = currentMinutes >= cutoffMinutes;
+
+      const container = $("clock-container");
+      const warning = $("time-warning");
+
+      if (state.isPastCutoff) {
+        container.classList.add("bg-[#a93628]/40", "ring-1", "ring-[#e8c78d]/45");
+        warning.classList.remove("hidden");
+      } else {
+        container.classList.remove("bg-[#a93628]/40", "ring-1", "ring-[#e8c78d]/45");
+        warning.classList.add("hidden");
+      }
     }
 
-    window.showToast = function(msg) {
-        const x = document.getElementById("toast");
-        x.innerText = msg;
-        x.className = "show";
-        setTimeout(function(){ x.className = x.className.replace("show", ""); }, 3000);
+    function updateDate() {
+      $("today-date").textContent = `📅 ${new Date().toLocaleDateString("zh-TW", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        weekday: "long"
+      })}`;
     }
-</script>
+
+    updateDate();
+    updateTime();
+    setInterval(updateTime, 1000);
+
+
+    /* =========================================================
+       17. Initialize
+    ========================================================= */
+
+    updateStoreUI();
+    renderCategories();
+    renderMenu();
+    renderCart();
+    lucide.createIcons();
+
+  </script>
 
 </body>
 </html>
-
-
