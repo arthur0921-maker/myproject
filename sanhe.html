@@ -1,0 +1,2696 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>三和食堂（原尚安）｜碧華國中教務處午餐團 V1.0</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-cream: #fdf8eb;
+      --bg-paper: #fffef9;
+      --bg-surface: #ffffff;
+      --bg-warm-tint: #faf1d6;
+      --ink-dark: #2f2314;
+      --ink-brown: #634c2e;
+      --ink-muted: #8f7856;
+      --accent-amber: #d97706;
+      --accent-amber-deep: #b45309;
+      --accent-amber-bright: #f59e0b;
+      --line: rgba(180, 128, 48, .24);
+      --line-strong: rgba(217, 119, 6, .48);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family:
+        "Noto Sans TC",
+        "Microsoft JhengHei",
+        "PingFang TC",
+        "Helvetica Neue",
+        Arial,
+        sans-serif;
+      background:
+        radial-gradient(circle at 90% 4%, rgba(245, 158, 11, .14), transparent 30rem),
+        radial-gradient(circle at 8% 82%, rgba(217, 119, 6, .11), transparent 28rem),
+        radial-gradient(circle at 50% 40%, rgba(234, 179, 8, .07), transparent 36rem),
+        var(--bg-cream);
+      color: var(--ink-dark);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-serif-tc {
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f5ebd1;
+      border-radius: 999px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #ddb46b;
+      border-radius: 999px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #c59542;
+    }
+
+    .hide-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hide-scroll {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .warm-card {
+      background: rgba(255, 254, 249, .95);
+      border: 1px solid var(--line);
+      box-shadow:
+        0 14px 34px rgba(120, 82, 24, .08),
+        inset 0 1px 0 rgba(255, 255, 255, .92);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand-header {
+      background:
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, .14), transparent 18rem),
+        linear-gradient(135deg, #fffef8 0%, #fdf5dd 55%, #faecc4 100%);
+    }
+
+    .brand-modal-header {
+      background:
+        radial-gradient(circle at 88% 12%, rgba(254, 243, 199, .3), transparent 16rem),
+        linear-gradient(135deg, #92400e 0%, #b45309 55%, #d97706 100%);
+    }
+
+    .warm-cta-gradient {
+      background: linear-gradient(135deg, #b45309 0%, #d97706 55%, #f59e0b 100%);
+    }
+
+    .edit-cta-gradient {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%);
+    }
+
+    .logo-seal {
+      background: radial-gradient(circle at 30% 30%, #fffdf5 0%, #fce8b2 100%);
+      border: 2px solid #d97706;
+      box-shadow:
+        inset 0 0 0 3px rgba(217, 119, 6, .16),
+        0 6px 16px rgba(180, 83, 9, .18);
+    }
+
+    .menu-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(170deg, #ffffff 0%, #fdf9ee 100%);
+      border: 1px solid rgba(196, 148, 72, .28);
+      transition:
+        transform .2s ease,
+        box-shadow .2s ease,
+        border-color .2s ease,
+        background .2s ease;
+    }
+
+    .menu-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: linear-gradient(180deg, #f59e0b, #b45309);
+      opacity: .92;
+    }
+
+    .menu-card.cat-premium::before {
+      background: linear-gradient(180deg, #f59e0b, #b45309);
+    }
+
+    .menu-card.cat-classic::before {
+      background: linear-gradient(180deg, #f97316, #c2410c);
+    }
+
+    .menu-card.cat-side::before {
+      background: linear-gradient(180deg, #65a30d, #3f6212);
+    }
+
+    .menu-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(217, 119, 6, .55);
+      box-shadow:
+        0 14px 26px rgba(146, 88, 18, .12),
+        0 0 0 1px rgba(217, 119, 6, .14);
+    }
+
+    .menu-card:active {
+      transform: scale(.98);
+    }
+
+    .category-btn {
+      transition: all .2s ease;
+    }
+
+    .category-btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, #b45309, #f59e0b);
+      border-color: #b45309;
+      box-shadow: 0 6px 16px rgba(217, 119, 6, .28);
+    }
+
+    .radio-option {
+      transition: all .18s ease;
+    }
+
+    .radio-option:hover {
+      border-color: rgba(217, 119, 6, .55);
+      background: #fffbeb;
+    }
+
+    .radio-option.selected {
+      border-color: var(--accent-amber);
+      background: #fef3c7;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, .14);
+    }
+
+    .addon-option {
+      transition: all .18s ease;
+    }
+
+    .addon-option:hover {
+      border-color: rgba(217, 119, 6, .55);
+      background: #fffbeb;
+    }
+
+    .addon-option.selected {
+      border-color: var(--accent-amber);
+      background: #fef3c7;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, .14);
+    }
+
+    .modal-overlay {
+      animation: fadeIn .2s ease-out forwards;
+    }
+
+    .modal-content {
+      animation: scaleIn .22s ease-out forwards;
+    }
+
+    @media (max-width: 640px) {
+      .modal-content.bottom-sheet {
+        margin-top: auto;
+        border-radius: 1.6rem 1.6rem 0 0 !important;
+        animation: slideUp .28s ease-out forwards;
+        max-height: 92vh;
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes scaleIn {
+      from {
+        transform: scale(.96);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    input,
+    textarea,
+    button {
+      font: inherit;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+    }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen pb-24 xl:pb-10">
+
+  <!-- =========================
+       Header
+  ========================== -->
+  <header class="brand-header sticky top-0 z-40 border-t-4 border-[#d97706] border-b border-[#ead7a8] shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+        <div class="flex items-center gap-3.5">
+          <div class="logo-seal w-12 h-12 rounded-full flex items-center justify-center font-serif-tc font-black text-2xl text-[#92400e] shrink-0">
+            三
+          </div>
+
+          <div>
+            <h1 class="font-serif-tc text-[#2f2314] font-black tracking-[.06em] text-xl sm:text-2xl flex items-center gap-2 flex-wrap">
+              三和食堂（原尚安）
+              <span class="text-xs font-sans font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-[#d97706]/15 text-[#92400e] border border-[#d97706]/35">
+                碧華國中教務處午餐團
+              </span>
+              <span class="text-xs font-sans font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-[#f5e7c4] text-[#634c2e] border border-[#e3cc96]">
+                V1.0
+              </span>
+            </h1>
+            <p class="text-[#856a41] text-[11px] sm:text-xs tracking-[.16em] mt-0.5 font-medium">
+              一樣主菜・四樣配菜 ｜ 每日現做・暖心便當
+            </p>
+          </div>
+        </div>
+
+        <div
+          id="clock-container"
+          class="self-start sm:self-auto flex items-center gap-2 px-4 py-2 rounded-full bg-white/85 border border-[#e6d19e] text-[#2f2314] shadow-sm transition-all duration-300"
+        >
+          <i data-lucide="clock-3" class="w-4 h-4 text-[#d97706]"></i>
+          <span id="current-time" class="font-mono font-bold tracking-widest text-sm sm:text-base">
+            --:--:--
+          </span>
+          <span
+            id="time-warning"
+            class="hidden text-[10px] bg-red-600 text-white px-2 py-0.5 rounded-full font-black animate-pulse"
+          >
+            已截止
+          </span>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+
+  <!-- =========================
+       Main
+  ========================== -->
+  <main class="max-w-7xl mx-auto px-4 py-5 sm:py-7">
+
+    <!-- Store Information -->
+    <section class="warm-card rounded-3xl overflow-hidden mb-6">
+      <div class="grid md:grid-cols-[1.2fr_.8fr]">
+
+        <div class="p-5 sm:p-7">
+          <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 text-[#d97706] flex items-center justify-center shrink-0">
+              <i data-lucide="utensils" class="w-5 h-5"></i>
+            </div>
+
+            <div class="min-w-0">
+              <p class="text-xs font-black tracking-[.16em] text-[#b45309] mb-1">
+                碧華國中教務處午餐團 ・ 一樣主菜 四樣配菜
+              </p>
+
+              <h2
+                id="today-date"
+                class="font-black text-[#2f2314] text-lg sm:text-xl"
+              >
+                📅 載入中...
+              </h2>
+
+              <div class="mt-4 grid gap-2.5 text-sm text-[#594429]">
+
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200 text-[#b45309] flex items-center justify-center shrink-0">
+                    <i data-lucide="phone" class="w-4 h-4"></i>
+                  </span>
+                  <span class="font-bold text-[#2f2314]">訂購專線：</span>
+                  <a
+                    href="tel:0229813626"
+                    class="font-bold text-[#b45309] hover:text-[#d97706] underline decoration-[#d97706]/40 underline-offset-4 transition-colors"
+                  >
+                    2981-3626
+                  </a>
+                </div>
+
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=新北市三重區三和路三段42號"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center gap-2.5 hover:text-[#b45309] transition-colors w-fit"
+                >
+                  <span class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200 text-[#d97706] flex items-center justify-center shrink-0">
+                    <i data-lucide="map-pin" class="w-4 h-4"></i>
+                  </span>
+                  <span class="underline decoration-[#d97706]/30 underline-offset-4">
+                    新北市三重區三和路三段42號
+                  </span>
+                </a>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-[#fef9e7] via-[#fcf0cf] to-[#f8e4b0] border-t md:border-t-0 md:border-l border-[#e8d29c] p-5 sm:p-7 text-[#2f2314] flex items-center">
+          <div class="w-full space-y-3">
+
+            <div class="flex items-center justify-between border-b border-[#e2c685] pb-3">
+              <span class="text-sm text-[#634c2e] font-bold flex items-center gap-2">
+                <i data-lucide="timer" class="w-4 h-4 text-[#d97706]"></i>
+                每日截單時間
+              </span>
+              <strong class="text-[#92400e] text-xl font-mono tracking-wider">10:00</strong>
+            </div>
+
+            <div class="flex items-center justify-between border-b border-[#e2c685] pb-3">
+              <span class="text-sm text-[#634c2e] font-bold flex items-center gap-2">
+                <i data-lucide="bike" class="w-4 h-4 text-[#d97706]"></i>
+                外送門檻
+              </span>
+              <strong class="text-[#92400e] text-xl">滿 5 個便當外送</strong>
+            </div>
+
+            <p class="text-xs text-[#634c2e] leading-relaxed">
+              ・訂單採手動清除，支援前一日跨日預約並自動記錄時間戳記。<br>
+              ・點擊便當可調整飯量、加購白飯／青菜與填寫備註，亦可隨時修改訂單。<br>
+              ・<span class="text-[#92400e] font-bold">* 一樣主菜 四樣配菜 ｜ 加白飯 +$15 ・ 加青菜 +$15</span>
+            </p>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- =========================
+         Desktop Two-column Layout
+    ========================== -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+
+      <!-- Order Section -->
+      <section
+        id="tab-order-section"
+        class="xl:col-span-7 space-y-6"
+      >
+
+        <div class="warm-card rounded-3xl p-4 sm:p-6">
+
+          <!-- Section Title -->
+          <div class="flex items-center justify-between gap-3 border-b border-[#efe1be] pb-4 mb-5">
+            <div>
+              <p class="text-[10px] tracking-[.24em] font-black text-[#b45309]">
+                MAKE YOUR ORDER
+              </p>
+
+              <h3
+                id="form-title"
+                class="mt-1 text-xl sm:text-2xl font-black text-[#2f2314] flex items-center gap-2.5"
+              >
+                <span class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 text-[#d97706] flex items-center justify-center">
+                  <i data-lucide="utensils" class="w-5 h-5"></i>
+                </span>
+                我要點餐
+              </h3>
+            </div>
+
+            <div class="hidden sm:flex items-center gap-1.5 text-xs font-bold text-[#755a36] bg-amber-50 px-3 py-1.5 rounded-full border border-amber-200">
+              <span>🍱 嚴選主餐 6 款</span>
+              <span class="text-[#d9bd82]">・</span>
+              <span>🥢 經典主餐 10 款</span>
+              <span class="text-[#d9bd82]">・</span>
+              <span>🍚 單點 2 款</span>
+            </div>
+          </div>
+
+
+          <!-- Name -->
+          <div class="mb-6">
+            <label class="block text-sm font-black text-[#2f2314] mb-2">
+              點餐者姓名 / 處室
+              <span class="text-[#d97706]">*</span>
+            </label>
+
+            <input
+              id="user-name-input"
+              type="text"
+              placeholder="請輸入姓名或處室（例：教務處 王老師）..."
+              autocomplete="name"
+              class="w-full px-4 py-3.5 rounded-2xl border-2 border-[#e8d5a8] bg-[#fffef9] text-[#2f2314] placeholder-[#a68f6a] focus:border-[#d97706] transition-colors"
+            >
+          </div>
+
+
+          <!-- Categories -->
+          <div class="mb-5">
+            <label class="block text-sm font-black text-[#2f2314] mb-3">
+              選擇餐點分類
+            </label>
+
+            <div
+              id="category-filters"
+              class="flex gap-2 overflow-x-auto hide-scroll pb-2"
+            ></div>
+          </div>
+
+
+          <!-- Menu -->
+          <div class="mb-7">
+            <div
+              id="menu-container"
+              class="grid grid-cols-2 sm:grid-cols-3 gap-3"
+            ></div>
+          </div>
+
+
+          <!-- Cart -->
+          <div class="rounded-3xl border border-[#e6d19e] bg-[#fdf9ee] overflow-hidden">
+
+            <div class="px-4 sm:px-5 py-4 border-b border-[#efe0ba] flex items-center justify-between bg-[#faf0d2]">
+              <div>
+                <p class="text-[10px] tracking-[.2em] font-black text-[#b45309]">
+                  MY ORDER
+                </p>
+
+                <h4 class="font-black text-[#2f2314] flex items-center gap-2 mt-1">
+                  <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#b45309] to-[#f59e0b] text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                  </span>
+                  我的餐點清單
+                </h4>
+              </div>
+
+              <span
+                id="cart-count-badge"
+                class="hidden min-w-8 h-8 px-2 rounded-full bg-[#d97706] text-white text-xs font-black flex items-center justify-center shadow-sm"
+              >
+                0
+              </span>
+            </div>
+
+            <div
+              id="cart-items-container"
+              class="p-4 space-y-3"
+            >
+              <div class="text-center py-8 text-[#8f7856]">
+                <i data-lucide="shopping-basket" class="w-10 h-10 mx-auto mb-3 opacity-60"></i>
+                <p class="text-sm font-bold text-[#634c2e]">尚未選擇任何餐點</p>
+                <p class="text-xs mt-1">請從上方菜單點選便當主餐或單點品項</p>
+              </div>
+            </div>
+
+            <div class="px-4 sm:px-5 py-4 bg-[#f8ecc8] border-t border-[#e8d29c]">
+
+              <div class="flex justify-between items-end gap-3">
+                <div>
+                  <p class="text-xs text-[#634c2e] font-bold">本筆合計</p>
+                  <p
+                    id="cart-summary-status"
+                    class="mt-1 text-xs font-bold text-[#92400e]"
+                  >
+                    目前購物車：0 個便當、0 份單點（全團滿 5 個便當外送）
+                  </p>
+                </div>
+
+                <div class="text-right">
+                  <span class="text-xs text-[#634c2e] font-bold">NT$</span>
+                  <span
+                    id="cart-total"
+                    class="text-3xl sm:text-4xl font-black text-[#b45309]"
+                  >
+                    0
+                  </span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+
+          <!-- Submit -->
+          <button
+            id="submit-order-btn"
+            class="warm-cta-gradient w-full mt-6 text-white py-4 rounded-2xl font-black text-lg shadow-lg shadow-amber-600/25 hover:brightness-105 active:scale-[.99] transition-all flex items-center justify-center gap-2"
+          >
+            <i
+              id="submit-btn-icon"
+              data-lucide="circle-check-big"
+              class="w-6 h-6"
+            ></i>
+
+            <span id="submit-btn-text">
+              確認送出訂單
+            </span>
+          </button>
+
+          <button
+            id="cancel-edit-btn"
+            class="hidden w-full mt-3 py-3 text-sm font-bold text-[#7c6440] hover:text-[#b45309] transition-colors"
+          >
+            取消修改，重新建立訂單
+          </button>
+
+        </div>
+      </section>
+
+
+      <!-- Orders Section -->
+      <section
+        id="tab-list-section"
+        class="xl:col-span-5 hidden xl:block"
+      >
+        <div class="warm-card rounded-3xl p-4 sm:p-6 xl:sticky xl:top-24">
+
+          <div class="flex items-center justify-between gap-3 border-b border-[#efe1be] pb-4 mb-4">
+
+            <div>
+              <p class="text-[10px] tracking-[.24em] font-black text-[#b45309]">
+                LIVE ORDERS
+              </p>
+
+              <h3 class="mt-1 text-xl sm:text-2xl font-black text-[#2f2314] flex items-center gap-2">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#b45309] to-[#f59e0b] text-white flex items-center justify-center shadow-sm">
+                  <i data-lucide="users-round" class="w-5 h-5"></i>
+                </span>
+
+                訂購總表
+
+                <span
+                  id="orders-count"
+                  class="text-[#b45309]"
+                >
+                  0
+                </span>
+              </h3>
+            </div>
+
+            <button
+              id="clear-all-btn"
+              class="shrink-0 px-3 py-2 rounded-xl border border-red-200 bg-red-50 text-xs font-black text-red-600 hover:bg-red-100 hover:border-red-300 transition-all flex items-center gap-1.5"
+            >
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">手動清除</span>
+            </button>
+
+          </div>
+
+
+          <div
+            id="orders-container"
+            class="max-h-[500px] overflow-y-auto custom-scrollbar pr-1 sm:pr-2 space-y-3"
+          >
+            <div class="text-center py-12 text-[#8f7856]">
+              <i data-lucide="loader-circle" class="w-9 h-9 mx-auto mb-3 animate-spin text-[#d97706]"></i>
+              <p class="text-sm font-bold text-[#634c2e]">訂單資料載入中...</p>
+            </div>
+          </div>
+
+
+          <!-- Grand Total & Delivery Threshold -->
+          <div class="mt-5 pt-5 border-t-2 border-[#efe1be]">
+
+            <div class="flex items-center justify-between text-xs font-bold text-[#634c2e] mb-2">
+              <span id="summary-items-count">累計份數：0 個便當・0 份單點</span>
+              <span class="text-[#b45309]">外送門檻 5 個便當</span>
+            </div>
+
+            <div class="flex items-end justify-between gap-3">
+              <span class="font-black text-[#2f2314]">
+                累積應付總額
+              </span>
+
+              <div class="text-right">
+                <span class="text-xs font-bold text-[#634c2e]">NT$</span>
+                <span
+                  id="orders-grand-total"
+                  class="text-4xl font-black text-[#b45309]"
+                >
+                  0
+                </span>
+              </div>
+            </div>
+
+            <!-- Delivery Progress Bar -->
+            <div class="mt-3">
+              <div class="w-full h-2.5 rounded-full bg-[#f3e6c5] overflow-hidden border border-[#e3cc96]">
+                <div
+                  id="delivery-progress-bar"
+                  class="h-full rounded-full bg-gradient-to-r from-[#d97706] to-[#f59e0b] transition-all duration-500"
+                  style="width: 0%"
+                ></div>
+              </div>
+            </div>
+
+            <div
+              id="global-delivery-status"
+              class="mt-3 rounded-2xl p-3 text-sm font-bold text-center bg-amber-50 border border-amber-200 text-[#92400e]"
+            >
+              計算中...
+            </div>
+
+          </div>
+
+
+          <!-- Copy -->
+          <button
+            id="copy-orders-btn"
+            class="w-full mt-5 py-3.5 rounded-2xl bg-[#1f513b] hover:bg-[#18402e] text-white font-black transition-all active:scale-[.99] flex items-center justify-center gap-2 shadow-md"
+          >
+            <i data-lucide="copy" class="w-5 h-5 text-emerald-300"></i>
+            一鍵複製明細（LINE專用）
+          </button>
+
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Subtle Footer -->
+    <footer class="mt-10 text-center text-[11px] tracking-widest text-[#8f7856]">
+      三和食堂（原尚安） 碧華國中教務處午餐團 · By Arthur WU
+    </footer>
+
+  </main>
+
+
+  <!-- =========================
+       Mobile Bottom Navigation
+  ========================== -->
+  <nav
+    class="fixed bottom-0 inset-x-0 z-50 xl:hidden bg-[#fffef9]/95 backdrop-blur-xl border-t border-[#e6d19e] shadow-[0_-8px_24px_rgba(120,82,24,.12)] safe-bottom"
+  >
+    <div class="grid grid-cols-2">
+
+      <button
+        id="nav-order-btn"
+        class="py-3.5 flex flex-col items-center justify-center gap-1 text-[#b45309] border-t-2 border-[#d97706] bg-amber-50 transition-colors"
+      >
+        <i data-lucide="utensils" class="w-5 h-5"></i>
+        <span class="text-[11px] font-black">我要點餐</span>
+      </button>
+
+      <button
+        id="nav-list-btn"
+        class="relative py-3.5 flex flex-col items-center justify-center gap-1 text-[#856a41] border-t-2 border-transparent transition-colors"
+      >
+        <div class="relative">
+          <i data-lucide="receipt-text" class="w-5 h-5"></i>
+
+          <span
+            id="mobile-badge"
+            class="hidden absolute -top-2 -right-3 min-w-5 h-5 px-1 rounded-full bg-[#d97706] text-white text-[9px] font-black flex items-center justify-center"
+          >
+            0
+          </span>
+        </div>
+
+        <span class="text-[11px] font-black">訂單總表</span>
+      </button>
+
+    </div>
+  </nav>
+
+
+  <!-- =========================
+       Alert / Confirm Modal
+  ========================== -->
+  <div
+    id="system-modal"
+    class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4 modal-overlay"
+  >
+    <div
+      class="modal-content bg-[#fffef9] rounded-3xl overflow-hidden w-full max-w-md shadow-2xl border border-[#e6d19e]"
+    >
+
+      <div
+        id="system-modal-header"
+        class="p-5 text-white bg-[#d97706] flex items-center gap-3"
+      >
+        <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center">
+          <i
+            id="system-modal-icon"
+            data-lucide="info"
+            class="w-5 h-5"
+          ></i>
+        </div>
+
+        <h3
+          id="system-modal-title"
+          class="font-black text-lg"
+        >
+          提示
+        </h3>
+      </div>
+
+      <div
+        id="system-modal-message"
+        class="px-6 py-7 text-[#2f2314] leading-relaxed font-medium"
+      >
+        訊息內容
+      </div>
+
+      <div class="p-4 bg-[#faf1d6] border-t border-[#efe1be] flex justify-end gap-3">
+        <button
+          id="system-modal-cancel"
+          class="hidden px-5 py-2.5 rounded-xl text-[#634c2e] font-black hover:bg-[#f0e0b2] transition-colors"
+        >
+          取消
+        </button>
+
+        <button
+          id="system-modal-confirm"
+          class="px-6 py-2.5 rounded-xl bg-[#d97706] hover:bg-[#b45309] text-white font-black shadow-sm transition-colors"
+        >
+          確定
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- =========================
+       Meal Customization Modal
+  ========================== -->
+  <div
+    id="meal-modal"
+    class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/55 backdrop-blur-sm p-0 sm:p-4 modal-overlay"
+  >
+    <div
+      class="modal-content bottom-sheet bg-[#fffef9] rounded-3xl overflow-hidden w-full max-w-xl shadow-2xl border border-[#e6d19e] flex flex-col max-h-[100vh] sm:max-h-[90vh]"
+    >
+
+      <!-- Header -->
+      <div class="brand-modal-header p-5 text-white relative overflow-hidden shrink-0">
+        <div class="relative flex items-start justify-between gap-4">
+          <div>
+            <p
+              id="meal-modal-eyebrow"
+              class="text-[10px] tracking-[.22em] text-amber-100 font-black"
+            >
+              CUSTOMIZE YOUR MEAL
+            </p>
+
+            <h3
+              id="meal-modal-title"
+              class="font-serif-tc text-xl sm:text-2xl font-black mt-1"
+            >
+              餐點名稱
+            </h3>
+
+            <p
+              id="meal-modal-base-price"
+              class="text-sm text-amber-50 mt-1"
+            >
+              價格 $0
+            </p>
+          </div>
+
+          <button
+            id="meal-modal-close"
+            class="relative w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+
+      <!-- Content -->
+      <div
+        id="meal-modal-body"
+        class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-5 sm:p-6 space-y-6 bg-[#fffef9]"
+      ></div>
+
+
+      <!-- Footer -->
+      <div class="p-4 sm:p-5 border-t border-[#efe1be] bg-[#faf1d6] shrink-0">
+
+        <div class="flex items-center justify-between gap-4 mb-3">
+
+          <div>
+            <p class="text-xs text-[#634c2e] font-bold">
+              餐點數量
+            </p>
+
+            <div class="flex items-center gap-3 mt-1.5">
+              <button
+                id="modal-qty-minus"
+                class="w-9 h-9 rounded-xl border border-[#e3cc96] bg-white hover:bg-[#f5e7c4] text-[#2f2314] flex items-center justify-center"
+              >
+                <i data-lucide="minus" class="w-4 h-4"></i>
+              </button>
+
+              <span
+                id="modal-qty"
+                class="w-7 text-center text-lg font-black text-[#2f2314]"
+              >
+                1
+              </span>
+
+              <button
+                id="modal-qty-plus"
+                class="w-9 h-9 rounded-xl border border-[#e3cc96] bg-white hover:bg-[#f5e7c4] text-[#2f2314] flex items-center justify-center"
+              >
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+
+          <div class="text-right">
+            <p class="text-xs text-[#634c2e] font-bold">
+              目前合計
+            </p>
+
+            <p class="mt-1">
+              <span class="text-xs text-[#634c2e] font-bold">NT$</span>
+              <span
+                id="meal-modal-total"
+                class="text-3xl font-black text-[#b45309]"
+              >
+                0
+              </span>
+            </p>
+          </div>
+
+        </div>
+
+        <button
+          id="meal-modal-add-btn"
+          class="warm-cta-gradient w-full py-4 rounded-2xl text-white font-black text-lg shadow-lg shadow-amber-600/25 hover:brightness-105 active:scale-[.99] transition-all flex items-center justify-center gap-2"
+        >
+          <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+          加入餐點清單
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =========================
+       Firebase + Application
+  ========================== -->
+  <script type="module">
+
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+    import {
+      getAuth,
+      signInAnonymously,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      deleteDoc,
+      doc,
+      updateDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+
+    /* =========================================================
+       1. Store Configuration
+    ========================================================= */
+
+    const STORE_CONFIG = {
+      storeName: "三和食堂（原尚安）",
+      groupName: "碧華國中教務處午餐團",
+      phones: ["2981-3626"],
+      address: "新北市三重區三和路三段42號",
+
+      cutoffHour: 10,
+      cutoffMinute: 0,
+
+      // 外送門檻：滿 5 個便當
+      deliveryThreshold: 5,
+
+      // 獨立集合名稱，與其他店家訂單完全隔離
+      collectionName: "orders_sanhe"
+    };
+
+
+    /* =========================================================
+       2. Firebase Configuration（沿用專案並改存獨立集合 orders_sanhe）
+    ========================================================= */
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAOeqs-8K5q0NH3IL996yIVNoBk1DWn5fc",
+      authDomain: "myorder-lili.firebaseapp.com",
+      projectId: "myorder-lili",
+      storageBucket: "myorder-lili.firebasestorage.app",
+      messagingSenderId: "693715367698",
+      appId: "1:693715367698:web:08e4046604c80a2c0ca5cb",
+      measurementId: "G-JXJJRWZP85"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // 對應 Firebase Rules 路徑：/artifacts/lili_order_system/public/data/orders_sanhe
+    const FIREBASE_APP_ID = "lili_order_system";
+
+
+    /* =========================================================
+       3. Menu Categories, Rice Options & Add-ons
+    ========================================================= */
+
+    const CATEGORY_ORDER = [
+      "全部",
+      "$110 嚴選主餐",
+      "$90 經典主餐",
+      "單點類"
+    ];
+
+    const CATEGORY_META = {
+      "$110 嚴選主餐": {
+        emoji: "🍱",
+        desc: "一樣主菜・四樣配菜，可調飯量並加購白飯或青菜",
+        cardClass: "cat-premium",
+        pillClass: "bg-amber-50 text-amber-800 border-amber-200",
+        iconBg: "bg-amber-50 text-[#d97706] border-amber-200",
+        priceColor: "text-[#b45309]",
+        plusColor: "text-[#d97706]",
+        hasRiceOption: true,
+        hasAddons: true,
+        isMain: true
+      },
+      "$90 經典主餐": {
+        emoji: "🥢",
+        desc: "一樣主菜・四樣配菜，家常經典人氣口味",
+        cardClass: "cat-classic",
+        pillClass: "bg-orange-50 text-orange-800 border-orange-200",
+        iconBg: "bg-orange-50 text-orange-600 border-orange-200",
+        priceColor: "text-orange-700",
+        plusColor: "text-orange-600",
+        hasRiceOption: true,
+        hasAddons: true,
+        isMain: true
+      },
+      "單點類": {
+        emoji: "🍚",
+        desc: "額外加點白飯或配菜",
+        cardClass: "cat-side",
+        pillClass: "bg-lime-100 text-lime-800 border-lime-200",
+        iconBg: "bg-lime-50 text-lime-700 border-lime-200",
+        priceColor: "text-lime-700",
+        plusColor: "text-lime-700",
+        hasRiceOption: false,
+        hasAddons: false,
+        isMain: false
+      }
+    };
+
+    const RICE_AMOUNT_OPTIONS = [
+      "正常",
+      "飯少",
+      "不要飯"
+    ];
+
+    const BENTO_ADDONS = [
+      { name: "加白飯", price: 15 },
+      { name: "加青菜", price: 15 }
+    ];
+
+    function getQuickRemarksForCategory(category) {
+      if (category === "單點類") {
+        return ["另外裝", "不要滷汁", "少油"];
+      }
+      return ["飯菜分開", "不要滷汁", "加辣", "加辣菜脯", "不要胡椒", "不要酸菜"];
+    }
+
+
+    /* =========================================================
+       4. Menu Data（三和食堂完整菜單，共 3 大類 18 品項）
+    ========================================================= */
+
+    const MENU_DATA = [
+      /* -------------------------
+         $110 嚴選主餐（6 款）
+      -------------------------- */
+      { id: "m1", category: "$110 嚴選主餐", name: "滷雞腿", price: 110, icon: "flame", isMain: true },
+      { id: "m2", category: "$110 嚴選主餐", name: "炸雞腿", price: 110, icon: "flame", isMain: true },
+      { id: "m3", category: "$110 嚴選主餐", name: "炸雞排", price: 110, icon: "flame", isMain: true },
+      { id: "m4", category: "$110 嚴選主餐", name: "控肉飯", price: 110, icon: "flame", isMain: true },
+      { id: "m5", category: "$110 嚴選主餐", name: "香煎鯖魚", price: 110, icon: "flame", isMain: true },
+      { id: "m6", category: "$110 嚴選主餐", name: "三杯雞", price: 110, icon: "flame", isMain: true },
+
+      /* -------------------------
+         $90 經典主餐（10 款）
+      -------------------------- */
+      { id: "c1", category: "$90 經典主餐", name: "麻油肉片", price: 90, icon: "utensils", isMain: true },
+      { id: "c2", category: "$90 經典主餐", name: "蒜泥白肉", price: 90, icon: "utensils", isMain: true },
+      { id: "c3", category: "$90 經典主餐", name: "炸排骨", price: 90, icon: "utensils", isMain: true },
+      { id: "c4", category: "$90 經典主餐", name: "滷排骨", price: 90, icon: "utensils", isMain: true },
+      { id: "c5", category: "$90 經典主餐", name: "招牌飯", price: 90, icon: "utensils", isMain: true },
+      { id: "c6", category: "$90 經典主餐", name: "蝦捲飯", price: 90, icon: "utensils", isMain: true },
+      { id: "c7", category: "$90 經典主餐", name: "香腸飯", price: 90, icon: "utensils", isMain: true },
+      { id: "c8", category: "$90 經典主餐", name: "無骨腿排", price: 90, icon: "utensils", isMain: true },
+      { id: "c9", category: "$90 經典主餐", name: "合菜", price: 90, icon: "utensils", isMain: true },
+      { id: "c10", category: "$90 經典主餐", name: "今日特餐", price: 90, icon: "utensils", isMain: true },
+
+      /* -------------------------
+         單點類（2 款）
+      -------------------------- */
+      { id: "s1", category: "單點類", name: "單點白飯", price: 15, icon: "utensils-crossed", isMain: false },
+      { id: "s2", category: "單點類", name: "單點青菜", price: 15, icon: "utensils-crossed", isMain: false }
+    ];
+
+
+    /* =========================================================
+       5. Application State
+    ========================================================= */
+
+    const state = {
+      user: null,
+      orders: [],
+      cart: [],
+      editingOrderId: null,
+
+      isPastCutoff: false,
+      activeCategory: "全部",
+
+      modalItem: null,
+      modalOptions: {
+        riceAmount: null,
+        addons: [],
+        remark: ""
+      },
+      modalQty: 1
+    };
+
+
+    /* =========================================================
+       6. DOM & Formatting Helpers
+    ========================================================= */
+
+    const $ = (id) => document.getElementById(id);
+
+    const money = (value) =>
+      Number(value || 0).toLocaleString("zh-TW");
+
+    const escapeHTML = (value = "") =>
+      String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+
+    const getOrdersRef = () =>
+      collection(
+        db,
+        "artifacts",
+        FIREBASE_APP_ID,
+        "public",
+        "data",
+        STORE_CONFIG.collectionName
+      );
+
+    // 支援跨日預約，顯示「月/日 時:分」
+    function formatOrderTimestamp(timestamp) {
+      if (!timestamp) return "🕒 剛剛";
+      let dateObj = null;
+      if (typeof timestamp.toDate === "function") {
+        dateObj = timestamp.toDate();
+      } else if (timestamp.seconds) {
+        dateObj = new Date(timestamp.seconds * 1000);
+      } else {
+        dateObj = new Date(timestamp);
+      }
+      if (isNaN(dateObj.getTime())) return "🕒 --/-- --:--";
+
+      const mmMonth = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      const hh = String(dateObj.getHours()).padStart(2, "0");
+      const mm = String(dateObj.getMinutes()).padStart(2, "0");
+      return `🕒 ${mmMonth}/${dd} ${hh}:${mm}`;
+    }
+
+    function isMainItem(item) {
+      if (item.isMain !== undefined) return Boolean(item.isMain);
+      const meta = CATEGORY_META[item.category];
+      return meta ? Boolean(meta.isMain) : false;
+    }
+
+    function calculateOrderStats(items = []) {
+      let total = 0;
+      let mainCount = 0;
+      let sideCount = 0;
+
+      items.forEach((item) => {
+        const qty = Number(item.qty || 0);
+        const price = Number(item.price || 0);
+        total += price * qty;
+
+        if (isMainItem(item)) {
+          mainCount += qty;
+        } else {
+          sideCount += qty;
+        }
+      });
+
+      return { total, mainCount, sideCount };
+    }
+
+
+    /* =========================================================
+       7. System Modal
+    ========================================================= */
+
+    let systemModalCallback = null;
+
+    function showModal(
+      title,
+      message,
+      type = "info",
+      onConfirm = null
+    ) {
+      const modal = $("system-modal");
+      const header = $("system-modal-header");
+      const icon = $("system-modal-icon");
+      const titleEl = $("system-modal-title");
+      const messageEl = $("system-modal-message");
+      const cancelBtn = $("system-modal-cancel");
+      const confirmBtn = $("system-modal-confirm");
+
+      titleEl.textContent = title;
+      messageEl.textContent = message;
+
+      header.className = "p-5 flex items-center gap-3";
+      confirmBtn.className =
+        "px-6 py-2.5 rounded-xl font-black shadow-sm transition-colors";
+
+      if (type === "success") {
+        header.classList.add("bg-emerald-600", "text-white");
+        confirmBtn.classList.add("bg-emerald-600", "hover:bg-emerald-700", "text-white");
+        icon.setAttribute("data-lucide", "circle-check-big");
+      } else if (type === "warning") {
+        header.classList.add("bg-amber-500", "text-white");
+        confirmBtn.classList.add("bg-amber-500", "hover:bg-amber-600", "text-white");
+        icon.setAttribute("data-lucide", "triangle-alert");
+      } else if (type === "error") {
+        header.classList.add("bg-red-700", "text-white");
+        confirmBtn.classList.add("bg-red-700", "hover:bg-red-800", "text-white");
+        icon.setAttribute("data-lucide", "octagon-alert");
+      } else if (type === "confirm") {
+        header.classList.add("bg-[#b45309]", "text-white");
+        confirmBtn.classList.add("bg-[#d97706]", "hover:bg-[#b45309]", "text-white");
+        icon.setAttribute("data-lucide", "circle-help");
+      } else {
+        header.classList.add("bg-[#634c2e]", "text-white");
+        confirmBtn.classList.add("bg-[#634c2e]", "hover:bg-[#4a3821]", "text-white");
+        icon.setAttribute("data-lucide", "info");
+      }
+
+      if (type === "confirm") {
+        cancelBtn.classList.remove("hidden");
+      } else {
+        cancelBtn.classList.add("hidden");
+      }
+
+      systemModalCallback = onConfirm;
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      lucide.createIcons();
+    }
+
+    function closeSystemModal() {
+      $("system-modal").classList.add("hidden");
+      $("system-modal").classList.remove("flex");
+      systemModalCallback = null;
+    }
+
+    $("system-modal-cancel").addEventListener("click", closeSystemModal);
+
+    $("system-modal-confirm").addEventListener("click", async () => {
+      const callback = systemModalCallback;
+      closeSystemModal();
+      if (callback) {
+        try {
+          await callback();
+        } catch (error) {
+          console.error(error);
+          showModal("操作失敗", "系統處理時發生問題，請稍後再試。", "error");
+        }
+      }
+    });
+
+
+    /* =========================================================
+       8. Category Rendering
+    ========================================================= */
+
+    function renderCategories() {
+      $("category-filters").innerHTML =
+        CATEGORY_ORDER.map((category) => {
+          const active = state.activeCategory === category;
+          const emoji = CATEGORY_META[category]?.emoji ? `${CATEGORY_META[category].emoji} ` : "";
+
+          return `
+            <button
+              onclick="setCategory('${category}')"
+              class="
+                category-btn
+                ${active ? "active" : ""}
+                whitespace-nowrap
+                px-4
+                py-2
+                rounded-full
+                border
+                ${active
+                  ? ""
+                  : "border-[#e3cc96] bg-white text-[#634c2e] hover:border-[#d97706] hover:text-[#b45309]"
+                }
+                text-sm
+                font-black
+              "
+            >
+              ${emoji}${category}
+            </button>
+          `;
+        }).join("");
+    }
+
+    window.setCategory = (category) => {
+      state.activeCategory = category;
+      renderCategories();
+      renderMenu();
+    };
+
+
+    /* =========================================================
+       9. Menu Rendering
+    ========================================================= */
+
+    function renderMenu() {
+      const container = $("menu-container");
+
+      if (state.activeCategory === "全部") {
+        let html = "";
+
+        CATEGORY_ORDER
+          .filter(category => category !== "全部")
+          .forEach(category => {
+            const items = MENU_DATA.filter(item => item.category === category);
+            if (!items.length) return;
+            const meta = CATEGORY_META[category] || {};
+
+            html += `
+              <div class="col-span-full mt-4 first:mt-0">
+                <div class="flex items-center justify-between gap-3 mb-3">
+                  <div>
+                    <h4 class="font-black text-[#2f2314] flex items-center gap-2">
+                      <span>${meta.emoji || ""} ${category}</span>
+                      <span class="text-[10px] px-2 py-0.5 rounded-full border font-black ${meta.pillClass || "bg-amber-50 text-amber-800 border-amber-200"}">
+                        ${items.length} 品項
+                      </span>
+                    </h4>
+                    <p class="text-[11px] text-[#856a41] mt-0.5">
+                      ${meta.desc || ""}
+                    </p>
+                  </div>
+                  <span class="w-12 h-px bg-gradient-to-r from-[#ddb46b] to-transparent shrink-0"></span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  ${items.map(renderMenuCard).join("")}
+                </div>
+              </div>
+            `;
+          });
+
+        container.innerHTML = html;
+      } else {
+        const filtered = MENU_DATA.filter(item => item.category === state.activeCategory);
+        const meta = CATEGORY_META[state.activeCategory] || {};
+
+        container.innerHTML = `
+          <div class="col-span-full">
+            <div class="mb-2">
+              <h4 class="font-black text-[#2f2314]">
+                ${meta.emoji || ""} ${state.activeCategory}
+              </h4>
+              <p class="text-[11px] text-[#856a41] mt-0.5">
+                ${meta.desc || ""}
+              </p>
+            </div>
+          </div>
+          ${filtered.map(renderMenuCard).join("")}
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    function renderMenuCard(item) {
+      const meta = CATEGORY_META[item.category] || {};
+
+      return `
+        <button
+          onclick="openMealModal('${item.id}')"
+          class="
+            menu-card
+            ${meta.cardClass || ""}
+            text-left
+            rounded-2xl
+            p-4
+            min-h-[132px]
+            flex
+            flex-col
+          "
+        >
+          <div class="flex items-start justify-between gap-2">
+            <span class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${meta.iconBg || "bg-amber-50 text-amber-700 border-amber-200"}">
+              <i data-lucide="${item.icon || "utensils"}" class="w-4 h-4"></i>
+            </span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold whitespace-nowrap ${meta.pillClass || "bg-stone-100 text-stone-600 border-stone-200"}">
+              ${item.category}
+            </span>
+          </div>
+
+          <div class="mt-3 flex-1">
+            <h5 class="font-black text-[#2f2314] leading-snug line-clamp-2 text-sm sm:text-base">
+              ${item.name}
+            </h5>
+          </div>
+
+          <div class="mt-3 flex items-end justify-between">
+            <div>
+              <span class="text-[10px] text-[#856a41] font-bold">NT$</span>
+              <span class="text-2xl font-black ${meta.priceColor || "text-[#b45309]"}">
+                ${money(item.price)}
+              </span>
+            </div>
+
+            <span class="${meta.plusColor || "text-[#d97706]"}">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i>
+            </span>
+          </div>
+        </button>
+      `;
+    }
+
+
+    /* =========================================================
+       10. Meal Customization Modal
+    ========================================================= */
+
+    window.openMealModal = (menuId) => {
+      const item = MENU_DATA.find(menu => menu.id === menuId);
+      if (!item) return;
+
+      const meta = CATEGORY_META[item.category] || {};
+
+      state.modalItem = item;
+      state.modalOptions = {
+        riceAmount: meta.hasRiceOption ? "正常" : null,
+        addons: [],
+        remark: ""
+      };
+      state.modalQty = 1;
+
+      $("meal-modal-eyebrow").textContent = item.category;
+      $("meal-modal-title").textContent = item.name;
+      $("meal-modal-base-price").textContent = `單份原價 $${money(item.price)}`;
+
+      renderMealModalBody();
+
+      $("meal-modal").classList.remove("hidden");
+      $("meal-modal").classList.add("flex");
+
+      document.body.style.overflow = "hidden";
+      lucide.createIcons();
+    };
+
+    function closeMealModal() {
+      $("meal-modal").classList.add("hidden");
+      $("meal-modal").classList.remove("flex");
+      document.body.style.overflow = "";
+      state.modalItem = null;
+    }
+
+    $("meal-modal-close").addEventListener("click", closeMealModal);
+
+    $("meal-modal").addEventListener("click", (event) => {
+      if (event.target === $("meal-modal")) {
+        closeMealModal();
+      }
+    });
+
+    function sectionTitle(number, title, badge = "") {
+      return `
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-[#d97706] text-white text-xs font-black flex items-center justify-center shrink-0">
+              ${number}
+            </span>
+            <h4 class="font-black text-[#2f2314]">
+              ${title}
+            </h4>
+          </div>
+          ${badge ? `<span class="text-[11px] font-bold text-[#856a41]">${badge}</span>` : ""}
+        </div>
+      `;
+    }
+
+    function renderMealModalBody() {
+      const item = state.modalItem;
+      if (!item) return;
+
+      const meta = CATEGORY_META[item.category] || {};
+      const quickRemarks = getQuickRemarksForCategory(item.category);
+
+      let html = "";
+      let sectionNumber = 1;
+
+      /* 1. 飯量調整（主餐便當必選單選） */
+      if (meta.hasRiceOption) {
+        html += `
+          <section>
+            ${sectionTitle(sectionNumber++, "飯量調整", "單選")}
+            <div class="grid grid-cols-3 gap-2.5">
+              ${RICE_AMOUNT_OPTIONS.map(option => {
+                const selected = state.modalOptions.riceAmount === option;
+                return `
+                  <button
+                    type="button"
+                    onclick="selectModalRiceAmount('${option}')"
+                    class="
+                      radio-option
+                      ${selected ? "selected" : ""}
+                      w-full
+                      text-left
+                      border
+                      border-[#e3cc96]
+                      bg-white
+                      rounded-2xl
+                      px-3.5
+                      py-3
+                      flex
+                      items-center
+                      justify-between
+                      gap-2
+                    "
+                  >
+                    <span class="font-black text-sm ${selected && option !== "正常" ? "text-[#b45309]" : "text-[#2f2314]"}">${option}</span>
+                    <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${selected ? "border-[#d97706]" : "border-[#d4bc89]"}">
+                      ${selected ? `<span class="w-2 h-2 rounded-full bg-[#d97706]"></span>` : ""}
+                    </span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        `;
+      }
+
+      /* 2. 加料／加購（便當可複選） */
+      if (meta.hasAddons) {
+        html += `
+          <section>
+            ${sectionTitle(sectionNumber++, "加料 / 加購", "可複選")}
+            <div class="grid grid-cols-2 gap-2.5">
+              ${BENTO_ADDONS.map(addon => {
+                const selected = state.modalOptions.addons.some(a => a.name === addon.name);
+                return `
+                  <button
+                    type="button"
+                    onclick="toggleModalAddon('${addon.name}', ${addon.price})"
+                    class="
+                      addon-option
+                      ${selected ? "selected" : ""}
+                      w-full
+                      text-left
+                      border
+                      border-[#e3cc96]
+                      bg-white
+                      rounded-2xl
+                      px-3.5
+                      py-3
+                      flex
+                      items-center
+                      justify-between
+                      gap-2
+                    "
+                  >
+                    <div>
+                      <p class="font-black text-sm text-[#2f2314]">${addon.name}</p>
+                      <p class="text-xs font-bold text-[#b45309] mt-0.5">+$${addon.price}</p>
+                    </div>
+                    <span class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${selected ? "border-[#d97706] bg-[#d97706] text-white" : "border-[#d4bc89] bg-white"}">
+                      ${selected ? `<i data-lucide="check" class="w-3.5 h-3.5"></i>` : ""}
+                    </span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        `;
+      }
+
+      /* 3. 單點品項提醒 */
+      if (!item.isMain) {
+        html += `
+          <div class="rounded-2xl bg-amber-50/80 border border-amber-200 p-3.5 flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-amber-100 text-[#b45309] flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </span>
+            <div>
+              <p class="text-xs font-black text-[#92400e]">${escapeHTML(item.category)}</p>
+              <p class="text-xs text-[#634c2e] mt-0.5">外送門檻以主餐便當滿 ${STORE_CONFIG.deliveryThreshold} 個計算。</p>
+            </div>
+          </div>
+        `;
+      }
+
+      /* 4. 特殊備註 */
+      html += `
+        <section>
+          ${sectionTitle(sectionNumber++, "特殊備註", "選填")}
+
+          <div class="flex flex-wrap gap-1.5 mb-2.5">
+            ${quickRemarks.map(tag => `
+              <button
+                type="button"
+                onclick="appendQuickRemark('${tag}')"
+                class="px-3 py-1 rounded-full text-xs font-bold border border-[#e3cc96] bg-[#faf1d6] text-[#634c2e] hover:border-[#d97706] hover:text-[#b45309] hover:bg-amber-50 transition-colors"
+              >
+                + ${tag}
+              </button>
+            `).join("")}
+          </div>
+
+          <textarea
+            id="modal-remark"
+            rows="3"
+            placeholder="例如：飯菜分開、不要滷汁、加辣..."
+            class="
+              w-full
+              rounded-2xl
+              border
+              border-[#e3cc96]
+              bg-white
+              px-4
+              py-3
+              text-sm
+              text-[#2f2314]
+              placeholder-[#a68f6a]
+              focus:border-[#d97706]
+              resize-none
+            "
+          >${escapeHTML(state.modalOptions.remark)}</textarea>
+          <p class="text-[11px] text-[#8f7856] mt-2">
+            沒有特殊需求可以直接留白。
+          </p>
+        </section>
+      `;
+
+      $("meal-modal-body").innerHTML = html;
+
+      const remarkInput = $("modal-remark");
+      if (remarkInput) {
+        remarkInput.addEventListener("input", (event) => {
+          state.modalOptions.remark = event.target.value;
+        });
+      }
+
+      updateMealModalTotal();
+      lucide.createIcons();
+    }
+
+    window.selectModalRiceAmount = (riceAmount) => {
+      state.modalOptions.riceAmount = riceAmount;
+      renderMealModalBody();
+    };
+
+    window.toggleModalAddon = (name, price) => {
+      const idx = state.modalOptions.addons.findIndex(a => a.name === name);
+      if (idx > -1) {
+        state.modalOptions.addons.splice(idx, 1);
+      } else {
+        state.modalOptions.addons.push({ name, price });
+      }
+      renderMealModalBody();
+    };
+
+    window.appendQuickRemark = (tag) => {
+      const current = state.modalOptions.remark.trim();
+      const parts = current ? current.split(/[、,，\s]+/).filter(Boolean) : [];
+      if (!parts.includes(tag)) {
+        parts.push(tag);
+      }
+      state.modalOptions.remark = parts.join("、");
+      const remarkInput = $("modal-remark");
+      if (remarkInput) {
+        remarkInput.value = state.modalOptions.remark;
+      }
+    };
+
+    function getModalAddonsTotal() {
+      return (state.modalOptions.addons || []).reduce((sum, a) => sum + Number(a.price || 0), 0);
+    }
+
+    function updateMealModalTotal() {
+      const item = state.modalItem;
+      if (!item) return;
+      const addonsTotal = getModalAddonsTotal();
+      const unitPrice = item.price + addonsTotal;
+
+      $("modal-qty").textContent = state.modalQty;
+      $("meal-modal-total").textContent = money(unitPrice * state.modalQty);
+      $("meal-modal-base-price").textContent =
+        addonsTotal > 0
+          ? `原價 $${money(item.price)} + 加購 $${money(addonsTotal)} ＝ 單份 $${money(unitPrice)}`
+          : `單份售價 $${money(item.price)}`;
+    }
+
+    $("modal-qty-minus").addEventListener("click", () => {
+      if (state.modalQty > 1) {
+        state.modalQty--;
+        updateMealModalTotal();
+      }
+    });
+
+    $("modal-qty-plus").addEventListener("click", () => {
+      state.modalQty++;
+      updateMealModalTotal();
+    });
+
+    $("meal-modal-add-btn").addEventListener("click", () => {
+      const item = state.modalItem;
+      if (!item) return;
+
+      const addonsCopy = state.modalOptions.addons.map(a => ({
+        name: a.name,
+        price: Number(a.price || 0)
+      }));
+      const addonsPrice = addonsCopy.reduce((sum, a) => sum + a.price, 0);
+
+      const cartItem = {
+        id: item.id,
+        cartId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        category: item.category,
+        name: item.name,
+        isMain: Boolean(item.isMain),
+        basePrice: item.price,
+        addonsPrice,
+        price: item.price + addonsPrice,
+        qty: state.modalQty,
+        options: {
+          riceAmount: state.modalOptions.riceAmount || null,
+          addons: addonsCopy
+        },
+        remark: state.modalOptions.remark.trim()
+      };
+
+      addConfiguredItemToCart(cartItem);
+      closeMealModal();
+      renderCart();
+    });
+
+    function getItemMergeKey(item) {
+      const opts = item.options || {};
+      const addonNames = (opts.addons || []).map(a => a.name).sort();
+      return JSON.stringify({
+        id: item.id,
+        price: item.price,
+        riceAmount: opts.riceAmount || null,
+        addons: addonNames,
+        remark: (item.remark || "").trim()
+      });
+    }
+
+    function addConfiguredItemToCart(newItem) {
+      const newKey = getItemMergeKey(newItem);
+      const existing = state.cart.find(item => getItemMergeKey(item) === newKey);
+      if (existing) {
+        existing.qty += newItem.qty;
+      } else {
+        state.cart.push(newItem);
+      }
+    }
+
+
+    /* =========================================================
+       11. Cart Rendering
+    ========================================================= */
+
+    function getItemOptionBadges(item) {
+      const options = item.options || {};
+      const badges = [];
+
+      if (options.riceAmount) {
+        if (options.riceAmount === "正常") {
+          badges.push({
+            label: "飯量：正常",
+            style: "text-[#92400e] bg-amber-50 border-amber-200"
+          });
+        } else {
+          badges.push({
+            label: `🍚 ${options.riceAmount}`,
+            style: "text-red-700 bg-red-50 border-red-200"
+          });
+        }
+      }
+
+      (options.addons || []).forEach(addon => {
+        badges.push({
+          label: `+${addon.name} ($${addon.price})`,
+          style: "text-orange-800 bg-orange-50 border-orange-200"
+        });
+      });
+
+      return badges;
+    }
+
+    function renderCart() {
+      const container = $("cart-items-container");
+      const totalEl = $("cart-total");
+      const badge = $("cart-count-badge");
+      const summaryEl = $("cart-summary-status");
+
+      const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+
+      if (state.cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-[#8f7856]">
+            <i data-lucide="shopping-basket" class="w-10 h-10 mx-auto mb-3 opacity-60"></i>
+            <p class="text-sm font-bold text-[#634c2e]">尚未選擇任何餐點</p>
+            <p class="text-xs mt-1">請從上方菜單點選便當主餐或單點品項</p>
+          </div>
+        `;
+        totalEl.textContent = "0";
+        summaryEl.textContent = `目前購物車：0 個便當、0 份單點（全團滿 ${STORE_CONFIG.deliveryThreshold} 個便當外送）`;
+        badge.classList.add("hidden");
+        lucide.createIcons();
+        return;
+      }
+
+      badge.textContent = totalItems;
+      badge.classList.remove("hidden");
+
+      const stats = calculateOrderStats(state.cart);
+
+      container.innerHTML = state.cart.map(item => {
+        const itemTotal = item.price * item.qty;
+        const optionBadges = getItemOptionBadges(item);
+        const meta = CATEGORY_META[item.category] || {};
+        const addonsPrice = Number(item.addonsPrice || 0);
+        const basePrice = Number(item.basePrice ?? (item.price - addonsPrice));
+
+        return `
+          <div class="bg-white border border-[#ead7a8] rounded-2xl p-4 relative shadow-sm">
+            <button
+              onclick="removeFromCart('${item.cartId}')"
+              class="absolute right-2 top-2 w-8 h-8 rounded-full text-[#8f7856] hover:text-red-500 hover:bg-red-50 flex items-center justify-center transition-colors"
+              title="移除品項"
+            >
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <div class="pr-9">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h5 class="font-black text-[#2f2314]">
+                      ${escapeHTML(item.name)}
+                    </h5>
+                    <span class="text-[10px] px-2 py-0.5 rounded-md font-bold border ${meta.pillClass || "bg-amber-50 text-amber-800 border-amber-200"}">
+                      ${escapeHTML(item.category)}
+                    </span>
+                  </div>
+                  <p class="text-xs text-[#b45309] font-bold mt-1">
+                    ${
+                      addonsPrice > 0
+                        ? `單價 $${money(item.price)}（原價 $${money(basePrice)} + 加購 $${money(addonsPrice)}）`
+                        : `單價 $${money(item.price)}`
+                    }
+                  </p>
+                </div>
+                <strong class="text-[#b45309] whitespace-nowrap">
+                  $${money(itemTotal)}
+                </strong>
+              </div>
+
+              ${
+                optionBadges.length
+                  ? `
+                    <div class="mt-2.5 flex flex-wrap gap-1.5">
+                      ${optionBadges.map(b => `
+                        <span class="text-xs border rounded-lg px-2.5 py-1 font-bold ${b.style}">
+                          ${escapeHTML(b.label)}
+                        </span>
+                      `).join("")}
+                    </div>
+                  `
+                  : ""
+              }
+
+              <input
+                type="text"
+                value="${escapeHTML(item.remark || "")}"
+                placeholder="特殊備註（選填）"
+                onchange="updateCartRemark('${item.cartId}', this.value)"
+                class="w-full mt-3 px-3 py-2.5 rounded-xl border border-[#ead7a8] bg-[#fffef9] text-sm text-[#2f2314] placeholder-[#a68f6a] focus:border-[#d97706]"
+              />
+            </div>
+
+            <div class="mt-4 flex items-center justify-between">
+              <span class="text-xs text-[#634c2e] font-bold">數量</span>
+              <div class="flex items-center gap-2 bg-[#faf1d6] border border-[#e6d19e] rounded-xl p-1">
+                <button
+                  onclick="updateCartQty('${item.cartId}', -1)"
+                  class="w-8 h-8 rounded-lg bg-white text-[#634c2e] hover:text-[#b45309] border border-[#efe1be] flex items-center justify-center"
+                >
+                  <i data-lucide="minus" class="w-4 h-4"></i>
+                </button>
+                <span class="w-8 text-center font-black text-[#2f2314]">
+                  ${item.qty}
+                </span>
+                <button
+                  onclick="updateCartQty('${item.cartId}', 1)"
+                  class="w-8 h-8 rounded-lg bg-[#d97706] text-white hover:bg-[#b45309] flex items-center justify-center"
+                >
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      totalEl.textContent = money(stats.total);
+      summaryEl.textContent =
+        `目前購物車：${stats.mainCount} 個便當、${stats.sideCount} 份單點（全團滿 ${STORE_CONFIG.deliveryThreshold} 個便當外送）`;
+
+      lucide.createIcons();
+    }
+
+    window.updateCartQty = (cartId, delta) => {
+      const item = state.cart.find(item => item.cartId === cartId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty < 1) {
+        removeCartItem(cartId);
+      }
+      renderCart();
+    };
+
+    window.removeFromCart = (cartId) => {
+      removeCartItem(cartId);
+      renderCart();
+    };
+
+    function removeCartItem(cartId) {
+      state.cart = state.cart.filter(item => item.cartId !== cartId);
+    }
+
+    window.updateCartRemark = (cartId, value) => {
+      const item = state.cart.find(item => item.cartId === cartId);
+      if (item) {
+        item.remark = value;
+      }
+    };
+
+
+    /* =========================================================
+       12. Firebase Authentication & Realtime Sync
+    ========================================================= */
+
+    signInAnonymously(auth).catch(error => {
+      console.error("匿名登入失敗：", error);
+      showModal(
+        "登入連線失敗",
+        "目前無法建立訂餐連線，請重新整理頁面後再試。",
+        "error"
+      );
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      state.user = user;
+      if (!user) return;
+
+      const ordersRef = getOrdersRef();
+
+      onSnapshot(
+        ordersRef,
+        (snapshot) => {
+          const orders = snapshot.docs.map(document => ({
+            id: document.id,
+            ...document.data()
+          }));
+
+          orders.sort((a, b) => {
+            const timeA = a.createdAt?.toMillis?.() || 0;
+            const timeB = b.createdAt?.toMillis?.() || 0;
+            return timeA - timeB;
+          });
+
+          state.orders = orders;
+          renderOrdersList();
+        },
+        (error) => {
+          console.error("讀取訂單失敗：", error);
+          showModal(
+            "資料庫讀取失敗",
+            "請確認 Firebase Firestore 權限規則是否開放 artifacts/lili_order_system/public/data 讀寫。",
+            "error"
+          );
+        }
+      );
+    });
+
+
+    /* =========================================================
+       13. Orders List Rendering
+    ========================================================= */
+
+    function renderOrdersList() {
+      const container = $("orders-container");
+      const count = state.orders.length;
+
+      $("orders-count").textContent = count;
+
+      const mobileBadge = $("mobile-badge");
+      if (count > 0) {
+        mobileBadge.textContent = count;
+        mobileBadge.classList.remove("hidden");
+      } else {
+        mobileBadge.classList.add("hidden");
+      }
+
+      let totalMains = 0;
+      let totalSides = 0;
+      let grandTotal = 0;
+
+      state.orders.forEach(order => {
+        const stats = calculateOrderStats(order.items || []);
+        totalMains += stats.mainCount;
+        totalSides += stats.sideCount;
+        grandTotal += stats.total;
+      });
+
+      $("summary-items-count").textContent =
+        `累計份數：${totalMains} 個便當・${totalSides} 份單點`;
+      $("orders-grand-total").textContent = money(grandTotal);
+
+      /* Delivery Threshold (5 Bentos) Progress & Status Banner */
+      const threshold = STORE_CONFIG.deliveryThreshold;
+      const diff = threshold - totalMains;
+      const progressPercent = Math.min(100, Math.round((totalMains / threshold) * 100));
+
+      const progressBar = $("delivery-progress-bar");
+      progressBar.style.width = `${progressPercent}%`;
+
+      const statusEl = $("global-delivery-status");
+
+      if (diff > 0) {
+        progressBar.className =
+          "h-full rounded-full bg-gradient-to-r from-[#d97706] to-[#f59e0b] transition-all duration-500";
+        statusEl.className =
+          "mt-3 rounded-2xl p-3 text-sm font-bold text-center bg-amber-50 border border-amber-200 text-[#92400e]";
+        statusEl.innerHTML =
+          `目前全團累計 <strong>${totalMains} 個便當</strong>，距離滿 ${threshold} 個便當外送門檻還差 <strong>${diff} 個</strong>`;
+      } else {
+        progressBar.className =
+          "h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-500";
+        statusEl.className =
+          "mt-3 rounded-2xl p-3 text-sm font-bold text-center bg-emerald-50 border border-emerald-300 text-emerald-700";
+        statusEl.innerHTML =
+          `✓ 全團已累計 <strong>${totalMains} 個便當</strong>，已達滿 ${threshold} 個便當外送門檻！`;
+      }
+
+      if (count === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-[#8f7856]">
+            <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="clipboard-list" class="w-7 h-7 text-[#d97706]"></i>
+            </div>
+            <p class="font-black text-sm text-[#634c2e]">尚未有任何訂單</p>
+            <p class="text-xs mt-1">第一位點餐的人還沒出現</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = state.orders.map(order => {
+        const stats = calculateOrderStats(order.items || []);
+        const timeTag = formatOrderTimestamp(order.createdAt);
+
+        return `
+          <article class="bg-white border border-[#ead7a8] rounded-2xl overflow-hidden shadow-sm">
+
+            <div class="p-4 flex items-center justify-between gap-3 border-b border-[#f3e6c5] bg-[#fdf8ea]">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#b45309] to-[#f59e0b] text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <i data-lucide="user-round" class="w-4 h-4"></i>
+                </span>
+
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h4 class="font-black text-[#2f2314] truncate">
+                      ${escapeHTML(order.userName)}
+                    </h4>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-[#856a41] border border-[#e6d19e] font-mono">
+                      ${escapeHTML(timeTag)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  onclick="editOrder('${order.id}')"
+                  class="w-9 h-9 rounded-xl bg-amber-50 text-[#b45309] hover:bg-amber-100 border border-amber-200 flex items-center justify-center transition-colors"
+                  title="修改訂單"
+                >
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+
+                <button
+                  onclick="deleteOrder('${order.id}')"
+                  class="w-9 h-9 rounded-xl bg-red-50 text-red-500 hover:bg-red-100 border border-red-200 flex items-center justify-center transition-colors"
+                  title="刪除訂單"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+              ${(order.items || []).map(item => {
+                const optionBadges = getItemOptionBadges(item);
+                const main = isMainItem(item);
+
+                return `
+                  <div class="flex gap-3">
+                    <div class="w-1 rounded-full ${
+                      main
+                        ? "bg-gradient-to-b from-[#f59e0b] to-[#b45309]"
+                        : "bg-gradient-to-b from-[#65a30d] to-[#3f6212]"
+                    } shrink-0"></div>
+
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-start justify-between gap-3">
+                        <div>
+                          <p class="font-black text-sm text-[#2f2314]">
+                            ${escapeHTML(item.name)}
+                            <span class="text-[#b45309] ml-1">×${item.qty}</span>
+                          </p>
+
+                          ${
+                            optionBadges.length
+                              ? `
+                                <div class="mt-1 flex flex-wrap gap-1">
+                                  ${optionBadges.map(b => `
+                                    <span class="text-[11px] border px-2 py-0.5 rounded-md font-bold ${b.style}">
+                                      ${escapeHTML(b.label)}
+                                    </span>
+                                  `).join("")}
+                                </div>
+                              `
+                              : ""
+                          }
+
+                          ${
+                            item.remark
+                              ? `
+                                <p class="mt-1.5 inline-block text-[11px] bg-stone-100 border border-stone-200 text-stone-700 px-2 py-0.5 rounded-lg font-bold">
+                                  備註：${escapeHTML(item.remark)}
+                                </p>
+                              `
+                              : ""
+                          }
+                        </div>
+
+                        <strong class="text-sm text-[#b45309] whitespace-nowrap">
+                          $${money(item.price * item.qty)}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="px-4 py-3 bg-[#faf1d6] border-t border-[#f0e0b6] flex items-center justify-between">
+              <span class="text-xs font-black text-[#634c2e]">
+                本人應付小計
+              </span>
+
+              <strong class="text-xl text-[#b45309] font-black">
+                $${money(stats.total)}
+              </strong>
+            </div>
+
+          </article>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+
+    /* =========================================================
+       14. Submit Order
+    ========================================================= */
+
+    $("submit-order-btn").addEventListener("click", () => {
+      const userName = $("user-name-input").value.trim();
+
+      if (!userName) {
+        showModal(
+          "忘記填姓名了",
+          "請輸入點餐者姓名或處室，這樣才能知道餐點是誰的。",
+          "warning"
+        );
+        return;
+      }
+
+      if (state.cart.length === 0) {
+        showModal(
+          "購物車是空的",
+          "請至少選擇一項餐點後再送出。",
+          "warning"
+        );
+        return;
+      }
+
+      if (!state.user) {
+        showModal(
+          "連線尚未完成",
+          "目前正在建立訂餐連線，請稍候幾秒後再送出。",
+          "warning"
+        );
+        return;
+      }
+
+      const executeSubmit = async () => {
+        const textEl = $("submit-btn-text");
+        const iconEl = $("submit-btn-icon");
+        const originalText = textEl.textContent;
+        const originalIcon = iconEl.getAttribute("data-lucide");
+        let succeeded = false;
+
+        try {
+          $("submit-order-btn").disabled = true;
+          $("submit-order-btn").classList.add("opacity-70", "cursor-wait");
+
+          textEl.textContent = "訂單處理中...";
+          iconEl.setAttribute("data-lucide", "loader-circle");
+          lucide.createIcons();
+
+          const stats = calculateOrderStats(state.cart);
+
+          const cleanItems = state.cart.map(item => ({
+            id: item.id,
+            cartId: item.cartId,
+            category: item.category,
+            name: item.name,
+            isMain: Boolean(item.isMain),
+            basePrice: Number(item.basePrice ?? item.price),
+            addonsPrice: Number(item.addonsPrice || 0),
+            price: Number(item.price),
+            qty: Number(item.qty),
+            options: {
+              riceAmount: item.options?.riceAmount || null,
+              addons: (item.options?.addons || []).map(a => ({
+                name: a.name,
+                price: Number(a.price || 0)
+              }))
+            },
+            remark: item.remark || ""
+          }));
+
+          const orderData = {
+            userName,
+            items: cleanItems,
+            mainCount: stats.mainCount,
+            sideCount: stats.sideCount,
+            total: stats.total,
+            createdAt: serverTimestamp(),
+            userId: state.user.uid
+          };
+
+          const ordersRef = getOrdersRef();
+
+          if (state.editingOrderId) {
+            await updateDoc(doc(ordersRef, state.editingOrderId), orderData);
+            showModal("訂單修改成功", "您的訂單與時間戳記已經更新完成。", "success");
+          } else {
+            await addDoc(ordersRef, orderData);
+            showModal("訂餐成功", "您的餐點已成功送出！", "success");
+          }
+
+          succeeded = true;
+          $("user-name-input").value = "";
+          state.cart = [];
+
+          cancelEditMode();
+          renderCart();
+
+          if (window.innerWidth < 1280) {
+            switchTab("list");
+          }
+        } catch (error) {
+          console.error("寫入訂單失敗：", error);
+          showModal(
+            "訂單送出失敗",
+            "無法寫入資料庫，請檢查網路後再試一次。",
+            "error"
+          );
+        } finally {
+          $("submit-order-btn").disabled = false;
+          $("submit-order-btn").classList.remove("opacity-70", "cursor-wait");
+          if (!succeeded) {
+            textEl.textContent = originalText;
+            iconEl.setAttribute("data-lucide", originalIcon);
+            lucide.createIcons();
+          }
+        }
+      };
+
+      if (state.isPastCutoff) {
+        showModal(
+          "已超過訂購截止時間",
+          `目前已超過 ${String(STORE_CONFIG.cutoffHour).padStart(2, "0")}:${String(STORE_CONFIG.cutoffMinute).padStart(2, "0")} 截單時間。若為跨日預約或確認店家仍收單，請點選確定送出。`,
+          "confirm",
+          executeSubmit
+        );
+      } else {
+        executeSubmit();
+      }
+    });
+
+
+    /* =========================================================
+       15. Edit Order
+    ========================================================= */
+
+    window.editOrder = (orderId) => {
+      const order = state.orders.find(item => item.id === orderId);
+      if (!order) return;
+
+      $("user-name-input").value = order.userName || "";
+
+      state.cart = JSON.parse(JSON.stringify(order.items || [])).map(item => ({
+        ...item,
+        cartId:
+          item.cartId ||
+          `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        isMain: item.isMain !== undefined ? item.isMain : isMainItem(item),
+        basePrice: Number(item.basePrice ?? item.price),
+        addonsPrice: Number(item.addonsPrice || 0),
+        options: {
+          riceAmount: item.options?.riceAmount || null,
+          addons: item.options?.addons || []
+        },
+        remark: item.remark || ""
+      }));
+
+      state.editingOrderId = order.id;
+
+      $("form-title").innerHTML = `
+        <span class="w-9 h-9 rounded-xl bg-blue-100 border border-blue-300 text-blue-700 flex items-center justify-center">
+          <i data-lucide="pencil-line" class="w-5 h-5"></i>
+        </span>
+        正在修改訂單
+      `;
+
+      $("submit-btn-text").textContent = "確認更新這筆訂單";
+      $("submit-btn-icon").setAttribute("data-lucide", "refresh-cw");
+
+      $("cancel-edit-btn").classList.remove("hidden");
+
+      $("submit-order-btn").classList.remove("warm-cta-gradient");
+      $("submit-order-btn").classList.add("edit-cta-gradient");
+
+      renderCart();
+      lucide.createIcons();
+
+      if (window.innerWidth < 1280) {
+        switchTab("order");
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function cancelEditMode() {
+      state.editingOrderId = null;
+
+      $("form-title").innerHTML = `
+        <span class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 text-[#d97706] flex items-center justify-center">
+          <i data-lucide="utensils" class="w-5 h-5"></i>
+        </span>
+        我要點餐
+      `;
+
+      $("submit-btn-text").textContent = "確認送出訂單";
+      $("submit-btn-icon").setAttribute("data-lucide", "circle-check-big");
+
+      $("cancel-edit-btn").classList.add("hidden");
+
+      $("submit-order-btn").classList.remove("edit-cta-gradient");
+      $("submit-order-btn").classList.add("warm-cta-gradient");
+
+      lucide.createIcons();
+    }
+
+    $("cancel-edit-btn").addEventListener("click", () => {
+      $("user-name-input").value = "";
+      state.cart = [];
+      cancelEditMode();
+      renderCart();
+    });
+
+
+    /* =========================================================
+       16. Delete & Clear Orders
+    ========================================================= */
+
+    window.deleteOrder = (orderId) => {
+      showModal(
+        "確定刪除這筆訂單？",
+        "刪除後無法復原，確定要取消這筆訂單嗎？",
+        "confirm",
+        async () => {
+          await deleteDoc(doc(getOrdersRef(), orderId));
+          showModal("訂單已刪除", "這筆訂單已從訂購總表移除。", "success");
+        }
+      );
+    };
+
+    $("clear-all-btn").addEventListener("click", () => {
+      if (state.orders.length === 0) {
+        showModal("目前沒有訂單", "現在沒有任何訂購資料可以清除。", "warning");
+        return;
+      }
+
+      showModal(
+        "危險操作：清除全部訂單",
+        "確定要刪除目前所有人的訂單嗎？此動作無法復原，建議先複製 LINE 訂餐明細。",
+        "confirm",
+        async () => {
+          const orders = [...state.orders];
+          await Promise.all(
+            orders.map(order => deleteDoc(doc(getOrdersRef(), order.id)))
+          );
+          showModal("全部訂單已清除", "新的訂餐輪次可以重新開始。", "success");
+        }
+      );
+    });
+
+
+    /* =========================================================
+       17. Copy LINE Order Details
+    ========================================================= */
+
+    function getLineItemParts(item) {
+      const options = item.options || {};
+      const detailParts = [];
+
+      if (options.riceAmount && options.riceAmount !== "正常") {
+        detailParts.push(options.riceAmount);
+      }
+      if (options.addons && options.addons.length > 0) {
+        const sortedAddons = [...options.addons]
+          .map(a => `+${a.name}`)
+          .sort((a, b) => a.localeCompare(b, "zh-Hant"));
+        detailParts.push(sortedAddons.join("、"));
+      }
+
+      let suffix = "";
+      if (detailParts.length) {
+        suffix += `（${detailParts.join("／")}）`;
+      }
+      if (item.remark) {
+        suffix += `【備註：${item.remark}】`;
+      }
+
+      return {
+        displayWithQty: `${item.name}×${item.qty}${suffix}`,
+        summaryKey: `${item.name}${suffix}`
+      };
+    }
+
+    $("copy-orders-btn").addEventListener("click", async () => {
+      if (state.orders.length === 0) {
+        showModal("目前沒有訂單", "還沒有任何訂單可以複製。", "warning");
+        return;
+      }
+
+      const date = new Date().toLocaleDateString("zh-TW", {
+        month: "2-digit",
+        day: "2-digit"
+      });
+
+      let text =
+        `🍱【${STORE_CONFIG.storeName}】${STORE_CONFIG.groupName}（${date}）\n` +
+        `☎️ ${STORE_CONFIG.phones.join(" / ")}\n` +
+        `========================\n\n`;
+
+      let totalMains = 0;
+      let totalSides = 0;
+      let grandTotal = 0;
+      const categoryCounts = {};
+
+      state.orders.forEach(order => {
+        const stats = calculateOrderStats(order.items || []);
+        const timeTag = formatOrderTimestamp(order.createdAt);
+
+        totalMains += stats.mainCount;
+        totalSides += stats.sideCount;
+        grandTotal += stats.total;
+
+        text += `👤 ${order.userName}（${timeTag}）\n`;
+
+        (order.items || []).forEach(item => {
+          const { displayWithQty, summaryKey } = getLineItemParts(item);
+          text += `・${displayWithQty} = $${money(item.price * item.qty)}\n`;
+
+          const cat = item.category || "其他";
+          if (!categoryCounts[cat]) categoryCounts[cat] = {};
+          categoryCounts[cat][summaryKey] = (categoryCounts[cat][summaryKey] || 0) + item.qty;
+        });
+
+        text += `👉 應付小計：$${money(stats.total)}\n\n`;
+      });
+
+      text += `========================\n`;
+      text += `📝 品項總計（${totalMains} 個便當・${totalSides} 份單點）\n`;
+
+      const orderedCategories = CATEGORY_ORDER.filter(c => c !== "全部");
+      Object.keys(categoryCounts).forEach(cat => {
+        if (!orderedCategories.includes(cat)) orderedCategories.push(cat);
+      });
+
+      orderedCategories.forEach(cat => {
+        const itemsMap = categoryCounts[cat];
+        if (!itemsMap) return;
+        const keys = Object.keys(itemsMap).sort((a, b) => a.localeCompare(b, "zh-Hant"));
+        if (!keys.length) return;
+
+        text += `【${cat}】\n`;
+        keys.forEach(name => {
+          text += `▫️ ${name}：${itemsMap[name]}份\n`;
+        });
+      });
+
+      text += `------------------------\n`;
+      text += `💰 實付總金額：$${money(grandTotal)}\n`;
+
+      if (totalMains >= STORE_CONFIG.deliveryThreshold) {
+        text += `✅ 已達滿 ${STORE_CONFIG.deliveryThreshold} 個便當外送門檻！（共 ${totalMains} 個便當）\n`;
+      } else {
+        text += `⚠️ 尚未達外送門檻，還差 ${STORE_CONFIG.deliveryThreshold - totalMains} 個便當（滿 ${STORE_CONFIG.deliveryThreshold} 個便當外送）\n`;
+      }
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          textarea.style.left = "-9999px";
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+          document.execCommand("copy");
+          textarea.remove();
+        }
+
+        showModal(
+          "複製成功",
+          "完整訂餐明細已複製，可以直接貼到 LINE 群組。",
+          "success"
+        );
+      } catch (error) {
+        console.error("複製失敗：", error);
+        showModal(
+          "複製失敗",
+          "瀏覽器目前無法使用自動複製，請改用電腦版瀏覽器再試。",
+          "error"
+        );
+      }
+    });
+
+
+    /* =========================================================
+       18. Mobile Tabs
+    ========================================================= */
+
+    const navOrderBtn = $("nav-order-btn");
+    const navListBtn = $("nav-list-btn");
+    const orderSection = $("tab-order-section");
+    const listSection = $("tab-list-section");
+
+    function switchTab(tab) {
+      if (window.innerWidth >= 1280) return;
+
+      if (tab === "order") {
+        orderSection.classList.remove("hidden");
+        listSection.classList.add("hidden");
+
+        navOrderBtn.className =
+          "py-3.5 flex flex-col items-center justify-center gap-1 text-[#b45309] border-t-2 border-[#d97706] bg-amber-50 transition-colors";
+        navListBtn.className =
+          "relative py-3.5 flex flex-col items-center justify-center gap-1 text-[#856a41] border-t-2 border-transparent transition-colors";
+      } else {
+        listSection.classList.remove("hidden");
+        orderSection.classList.add("hidden");
+
+        navListBtn.className =
+          "relative py-3.5 flex flex-col items-center justify-center gap-1 text-[#b45309] border-t-2 border-[#d97706] bg-amber-50 transition-colors";
+        navOrderBtn.className =
+          "py-3.5 flex flex-col items-center justify-center gap-1 text-[#856a41] border-t-2 border-transparent transition-colors";
+      }
+    }
+
+    navOrderBtn.addEventListener("click", () => switchTab("order"));
+    navListBtn.addEventListener("click", () => switchTab("list"));
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth >= 1280) {
+        orderSection.classList.remove("hidden");
+        listSection.classList.remove("hidden");
+      }
+    });
+
+
+    /* =========================================================
+       19. Date and Cutoff Time
+    ========================================================= */
+
+    function updateTime() {
+      const now = new Date();
+
+      $("current-time").textContent = now.toLocaleTimeString("zh-TW", {
+        hour12: false
+      });
+
+      const currentMinutes = now.getHours() * 60 + now.getMinutes();
+      const cutoffMinutes =
+        STORE_CONFIG.cutoffHour * 60 + STORE_CONFIG.cutoffMinute;
+
+      state.isPastCutoff = currentMinutes >= cutoffMinutes;
+
+      const container = $("clock-container");
+      const warning = $("time-warning");
+
+      if (state.isPastCutoff) {
+        container.classList.add("bg-red-50", "border-red-300", "text-red-700");
+        container.classList.remove("bg-white/85", "border-[#e6d19e]", "text-[#2f2314]");
+        warning.classList.remove("hidden");
+      } else {
+        container.classList.remove("bg-red-50", "border-red-300", "text-red-700");
+        container.classList.add("bg-white/85", "border-[#e6d19e]", "text-[#2f2314]");
+        warning.classList.add("hidden");
+      }
+    }
+
+    function updateDate() {
+      $("today-date").textContent = `📅 ${new Date().toLocaleDateString(
+        "zh-TW",
+        {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          weekday: "long"
+        }
+      )}`;
+    }
+
+    updateDate();
+    updateTime();
+    setInterval(updateTime, 1000);
+
+
+    /* =========================================================
+       20. Initialize
+    ========================================================= */
+
+    renderCategories();
+    renderMenu();
+    renderCart();
+    lucide.createIcons();
+
+  </script>
+
+</body>
+</html>
